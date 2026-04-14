@@ -54,6 +54,12 @@ AI generates plausible-looking code that is often subtly wrong. You are responsi
 - [ ] Integration tests use real DB, not mocks/H2
 - [ ] All tests pass
 
+## Agentic Execution
+- [ ] Acceptance criteria are machine-checkable wherever possible
+- [ ] Verification commands or screenshots are written down
+- [ ] If another run or agent may continue this work, there is a clear handoff note
+- [ ] For multi-step autonomous work, I reviewed the change with `playbooks/senior-agentic-engineer-review.md`
+
 ---
 
 ## The 30-Second Scan

@@ -1,40 +1,21 @@
-# .cursorrules — Universal rules for Cursor AI
-# Copy to your project root as .cursorrules
+# .cursorrules
 
-## Core Principles
-- ALWAYS read the relevant rule file from rules/ before editing a domain.
+Cursor adapter for a project that uses AIBestPractice.
+
+## Canonical Context
+- Read `AGENTS.md` first.
+- Use `rules/` for domain rules and `playbooks/` for reusable workflows.
+- Keep this file thin. Shared guidance belongs in `AGENTS.md`.
+
+## Non-Negotiables
+- ALWAYS read the relevant rule file before editing a domain.
 - ALWAYS search for existing implementations before writing new code.
-- ALWAYS run tests after every change. Fix failures before committing.
-- NEVER use "prefer", "try to", or "maybe" — use ALWAYS/NEVER.
+- ALWAYS run tests after every change and fix failures before committing.
+- NEVER use weak wording in rules. Use ALWAYS/NEVER language.
 
-## Code Quality
-- NEVER write comments that describe what the code does. ONLY write comments explaining WHY.
-- NEVER leave commented-out code. Delete it.
-- ALWAYS keep functions under 30 lines. Extract when they grow beyond that.
-- NEVER mix concerns: controller/HTTP, service/logic, repository/DB are separate.
-
-## Java 21+
-- ALWAYS use `record` for immutable data carriers.
-- ALWAYS use `Optional.orElseThrow()`. NEVER use `Optional.get()`.
-- ALWAYS use constructor injection. NEVER use `@Autowired` on fields.
-- ALWAYS add `@Valid` to `@RequestBody` parameters.
-- ALWAYS use parameterized SLF4J logging. NEVER use `System.out.println`.
-
-## Python 3.11+
-- ALWAYS annotate every function parameter and return type.
-- ALWAYS use `X | Y` syntax. NEVER use `Optional[X]` or `Union[X, Y]`.
-- ALWAYS use Pydantic models at API boundaries. NEVER use plain dicts.
-- NEVER use bare `except:`. ALWAYS specify exception types.
-- ALWAYS use `pathlib.Path`. NEVER use `os.path`.
-
-## Security
-- NEVER hardcode secrets, API keys, or passwords.
-- NEVER construct SQL by string concatenation.
-- NEVER use `eval()` or `exec()` on user input.
-- NEVER expose stack traces in API error responses.
-
-## Testing
-- Unit tests: mocking IS allowed. Keep under 100ms per test.
-- Integration tests: NO mocks. Use Testcontainers with real PostgreSQL.
-- NEVER use H2 or SQLite as a PostgreSQL substitute in integration tests.
-- ALWAYS write a failing test before implementing (TDD).
+## Quick Reminders
+- Controllers or routers map requests and responses only.
+- Services hold business logic.
+- Repositories handle data access.
+- Integration tests use a real database, not a stand-in.
+- Multi-step changes need a machine-checkable verification path.

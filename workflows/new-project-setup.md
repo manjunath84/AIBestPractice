@@ -21,19 +21,19 @@ git commit --allow-empty -m "chore: initial commit"
 
 ### 2. Apply AIBestPractice
 ```bash
-~/AIBestPractice/scripts/apply.sh --target . --stack java-spring-boot
+~/AIBestPractice/scripts/apply.sh --target . --stack java-spring-boot --tool all
 # or
-~/AIBestPractice/scripts/apply.sh --target . --stack python-fastapi
+~/AIBestPractice/scripts/apply.sh --target . --stack python-fastapi --tool all
 ```
 
-This creates `.claude/` and symlinks the relevant rules.
+This creates the portable core (`AGENTS.md`, `rules/`, `playbooks/`, `checklists/`, `workflows/`) and any tool adapters you selected.
 
 ### 3. Run the init-project script
 ```bash
-~/AIBestPractice/scripts/init-project.sh
+~/AIBestPractice/scripts/init-project.sh --tool all
 ```
 
-Follow prompts to generate a filled-in `CLAUDE.md` and project skeleton.
+Follow prompts to generate a filled-in `AGENTS.md` and project skeleton.
 
 ### 4. Create the project skeleton
 
@@ -42,12 +42,12 @@ Follow prompts to generate a filled-in `CLAUDE.md` and project skeleton.
 ```
 In plan mode: Create the directory structure and empty skeleton files for a 
 [Spring Boot / FastAPI] project named [name]. Do not implement logic yet.
-Apply the layer structure from templates/[stack]/CLAUDE.md.
+Apply the layer structure from templates/[stack]/AGENTS.md.
 ```
 
 ### 5. Write the first failing test (TDD start)
 
-Use `/plan` to define the first feature, then `/tdd-loop` to implement it.
+Use `playbooks/plan.md` to define the first feature, then `playbooks/tdd-loop.md` to implement it.
 
 NEVER write implementation code before a failing test exists.
 
@@ -84,9 +84,10 @@ git commit -m "chore: project skeleton with AIBestPractice rules"
 ---
 
 ## Verification
-- [ ] `CLAUDE.md` exists and WHAT/WHY/HOW sections are filled in
+- [ ] `AGENTS.md` exists and project-specific sections are filled in
 - [ ] `rules/` directory is linked or copied
+- [ ] `playbooks/` directory is linked or copied
 - [ ] At least one failing test exists
 - [ ] `.gitignore` is present and excludes build artifacts and `.env`
 - [ ] CI pipeline is configured
-- [ ] `scripts/apply.sh` linked rules have no dead symlinks: `find .claude -xtype l`
+- [ ] Managed symlinks are healthy: `~/AIBestPractice/scripts/sync.sh --target .`

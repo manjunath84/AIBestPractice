@@ -1,0 +1,18 @@
+{
+  "_doc": "Post-edit reminder hook example.",
+  "_usage": "Copy or merge into .claude/settings.json if you want a reminder after edits.",
+
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'File edited. Run tests or formatters before considering the task done.'"
+          }
+        ]
+      }
+    ]
+  }
+}

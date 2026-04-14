@@ -29,10 +29,10 @@ NEVER fix a bug you cannot reproduce. A fix without reproduction is a guess.
 
 NEVER fix the symptom without understanding the cause.
 
-1. Provide the exact error to Claude: error message + stack trace + relevant context.
+1. Provide the exact error to the assistant or debugger: error message + stack trace + relevant context.
 2. Use `git log --oneline --all -- path/to/file` to find when the file last changed.
 3. Use `git bisect` to find which commit introduced the bug (for regressions).
-4. Ask Claude: "What is the root cause? Do not suggest a fix yet."
+4. Ask for the root cause before requesting a fix.
 5. Understand and agree on the root cause before writing any fix.
 
 Common root causes in Java/Python AI-generated code:
@@ -50,7 +50,7 @@ Common root causes in Java/Python AI-generated code:
 1. Make the minimal change that fixes the root cause. NEVER over-engineer a bug fix.
 2. Run the failing test from Phase 1. It must now PASS.
 3. Run the full test suite. Zero new failures allowed.
-4. Run `/security-check` if the fix touches input handling or authentication.
+4. Use `playbooks/security-check.md` if the fix touches input handling or authentication.
 
 ---
 
@@ -70,7 +70,7 @@ Common root causes in Java/Python AI-generated code:
    - Root cause (1–2 sentences)
    - How the fix addresses the root cause
    - Link to the ticket
-3. Run `/review` on the diff.
+3. Run `playbooks/review.md` on the diff.
 4. Merge and deploy.
 5. If this bug was caused by an AI anti-pattern, record it in `lessons/lessons.md`.
 

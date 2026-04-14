@@ -1,0 +1,20 @@
+# CLAUDE.md
+
+Claude adapter for this project.
+
+## Canonical Context
+Read `AGENTS.md` first. It is the authored source of truth for project context, rules, and playbooks.
+
+## Quick Links
+- `@AGENTS.md`
+- `@rules/general.md`
+- `@rules/security.md`
+- `@playbooks/plan.md`
+- `@playbooks/review.md`
+
+## Adapter Assets
+- Slash commands live in `.claude/commands/ai-best-practice/`
+- Skills live in `.claude/skills/`
+- Hook examples live in `.claude/hooks/`
+
+Keep this file thin. Put shared guidance back into `AGENTS.md`.

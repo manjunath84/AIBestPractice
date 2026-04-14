@@ -1,6 +1,6 @@
 # Concise Output Style
 
-Add this to your CLAUDE.md or a project-level skills file to keep Claude's responses brief.
+Add this to a Claude adapter file or adapter-specific note if you want shorter responses.
 
 ## Instructions
 

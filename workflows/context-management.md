@@ -1,7 +1,6 @@
 # Context Management Workflow
 
-Claude Code's performance degrades as the context window fills. This guide tells you
-when to compact, when to clear, and when to start a new session.
+Large working contexts degrade assistant quality. This guide tells you when to summarize, when to restart with a fresh prompt, and when to split work into smaller passes.
 
 ---
 
@@ -13,46 +12,46 @@ a fresh session with a focused prompt.
 
 ---
 
-## When to `/compact`
+## When to Summarize the Current State
 
-Compact (summarize + keep going) when:
-- Context indicator reaches ~50% full
-- You are in the middle of a multi-step task and don't want to lose progress
-- You've just finished one sub-task and are starting the next
+Write a short summary when:
+- You are in the middle of a multi-step task and do not want to lose progress
+- You have just finished one sub-task and are starting the next
+- Too much of the current conversation is no longer relevant
 
-```
-/compact Focus on [current task — e.g., "implementing the payment service, tests not yet written"]
-```
+Capture:
+- the current goal
+- files already changed or inspected
+- commands already run
+- the next concrete step
 
-Provide focus instructions so the compacted summary stays relevant.
-
-**Do not compact when:**
-- Context is full of failed attempts — start fresh instead
-- You're starting a completely different task
+**Do not keep summarizing forever.** If the context is full of failed attempts, restart with a fresh prompt instead.
 
 ---
 
-## When to `/clear`
+## When to Start Fresh
 
-Clear (discard everything, start fresh) when:
+Start a fresh session when:
 - You're starting a different, unrelated task
-- Claude has made the same mistake more than twice — context is polluted with bad approaches
-- You've just compacted multiple times and performance is still degrading
-- You're switching from planning to implementation (clean context for implementation)
+- The same bad approach has appeared more than twice
+- Multiple summaries have not improved accuracy
+- You're switching from planning to implementation and need a clean execution context
 
-After clearing, write a more specific prompt that incorporates what you learned.
+When you restart, carry forward only:
+- the requirement
+- the current constraints
+- the verified facts
+- the next step
 
 ---
 
-## When to Start a New Claude Session
+## When to Start a New Session
 
 Start a new session when:
 - The current task is complete — don't carry context between tasks
 - You're implementing a different layer (e.g., moving from service to controller)
 - A debugging session has grown long — start fresh with minimal reproduction case
 - You want a second opinion on an approach
-
-Use `claude --resume` to pick a recent session to continue, or `claude --continue` for the most recent.
 
 ---
 
@@ -63,35 +62,36 @@ Use `claude --resume` to pick a recent session to continue, or `claude --continu
 | Feature planning | Dedicated session; save plan to file; then fresh session for implementation |
 | Implementation | One session per layer (domain → service → controller) |
 | Debugging | One session per hypothesis; start fresh if stuck after 2 attempts |
-| Code review | One session per PR; clear between PRs |
-| Refactoring | One session per file; clear between files |
-| Security review | Dedicated session; run `/security-check` |
+| Code review | One session per PR; restart between PRs |
+| Refactoring | One session per file; restart between files |
+| Security review | Dedicated session; use `playbooks/security-check.md` |
 
 ---
 
-## Subagents for Exploration
+## Delegate Exploration When It Reduces Noise
 
-When you need to explore a large codebase, ALWAYS use a subagent for exploration
-instead of exploring in your main session. This keeps the main context clean.
+When a task needs broad codebase exploration, split it from implementation work. The goal is to keep the implementation context focused.
 
+Example:
+
+```text
+Investigate how authentication works in src/auth/ and return:
+- the session flow
+- token handling behavior
+- the files that define the contract
 ```
-Use a subagent to investigate how authentication works in src/auth/ 
-and summarize the session flow, token handling, and relevant files.
-```
 
-The subagent explores, reads files (consuming its own context), and returns a summary.
-Your main session only receives the summary — not the 50 files it read to get there.
+The key pattern is simple: broad exploration returns a summary, while implementation works from the summary plus the few files that matter.
 
 ---
 
-## CLAUDE.md Tuning for Context Efficiency
+## Root Context Tuning
 
-Every line in CLAUDE.md consumes context on every session. Regularly audit it:
+Every line in `AGENTS.md` consumes context on every session. Regularly audit it:
 
-1. Read through CLAUDE.md.
-2. For each line, ask: "Would removing this cause Claude to make a mistake?"
-3. If no: delete it or move it to a skills file (loaded on demand).
-4. Target: root CLAUDE.md under 100 lines.
+1. Read through `AGENTS.md`.
+2. For each line, ask: "Would removing this cause repeated mistakes?"
+3. If no: delete it or move it to a rule, playbook, or workflow.
+4. Target: the root file stays short and load-bearing.
 
-Convert task-specific instructions to skills (in `.claude/skills/`) so they are only
-loaded when relevant, not on every session.
+Convert task-specific instructions to playbooks so they are read only when relevant, not on every task.

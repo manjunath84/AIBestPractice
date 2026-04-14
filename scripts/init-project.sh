@@ -1,10 +1,5 @@
 #!/usr/bin/env bash
-# init-project.sh — Interactive: choose stack and generate context files for a new project.
-# Works on macOS and Linux.
-#
-# Usage:
-#   ./scripts/init-project.sh
-#   ./scripts/init-project.sh --target /path/to/project --stack java-spring-boot --name MyService
+# init-project.sh — Interactive project bootstrapper for AIBestPractice.
 
 set -euo pipefail
 
@@ -13,14 +8,15 @@ AIBP_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 TARGET=""
 STACK=""
+TOOL="all"
 PROJECT_NAME=""
 
-# Parse optional non-interactive arguments
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --target) TARGET="$2"; shift 2 ;;
-    --stack)  STACK="$2";  shift 2 ;;
-    --name)   PROJECT_NAME="$2"; shift 2 ;;
+    --stack) STACK="$2"; shift 2 ;;
+    --tool) TOOL="$2"; shift 2 ;;
+    --name) PROJECT_NAME="$2"; shift 2 ;;
     *) echo "Unknown option: $1"; exit 1 ;;
   esac
 done
@@ -29,7 +25,6 @@ echo "============================"
 echo " AIBestPractice Init Project"
 echo "============================"
 
-# Interactive prompts if args not provided
 if [[ -z "$PROJECT_NAME" ]]; then
   read -rp "Project name (e.g., payment-service): " PROJECT_NAME
 fi
@@ -58,34 +53,34 @@ echo ""
 echo " Project: $PROJECT_NAME"
 echo " Target:  $TARGET"
 echo " Stack:   $STACK"
+echo " Tool(s): $TOOL"
 echo ""
 read -rp "Proceed? [Y/n]: " CONFIRM
 CONFIRM="${CONFIRM:-Y}"
 [[ "$CONFIRM" =~ ^[Nn] ]] && echo "Aborted." && exit 0
 
-# Create target directory
 mkdir -p "$TARGET"
 TARGET="$(cd "$TARGET" && pwd)"
 
-# Apply rules
-"$AIBP_DIR/scripts/apply.sh" --target "$TARGET" --stack "$STACK"
+"$AIBP_DIR/scripts/apply.sh" --target "$TARGET" --stack "$STACK" --tool "$TOOL"
 
-# Replace placeholder project name in generated CLAUDE.md
-if [[ -f "$TARGET/CLAUDE.md" ]]; then
-  # macOS-compatible sed (no -i without backup extension on BSD sed)
+replace_placeholder() {
+  local file="$1"
+  [[ -f "$file" ]] || return 0
+
   if [[ "$(uname)" == "Darwin" ]]; then
-    sed -i '' "s/\[PROJECT_NAME\]/$PROJECT_NAME/g" "$TARGET/CLAUDE.md"
-    sed -i '' "s/\[PROJECT_NAME\]/$PROJECT_NAME/g" "$TARGET/AGENTS.md" 2>/dev/null || true
+    sed -i '' "s/\[PROJECT_NAME\]/$PROJECT_NAME/g" "$file"
   else
-    sed -i "s/\[PROJECT_NAME\]/$PROJECT_NAME/g" "$TARGET/CLAUDE.md"
-    sed -i "s/\[PROJECT_NAME\]/$PROJECT_NAME/g" "$TARGET/AGENTS.md" 2>/dev/null || true
+    sed -i "s/\[PROJECT_NAME\]/$PROJECT_NAME/g" "$file"
   fi
-  echo "[filled]  Project name '$PROJECT_NAME' inserted into CLAUDE.md"
-fi
+}
 
-# Create .gitignore if missing
+replace_placeholder "$TARGET/AGENTS.md"
+replace_placeholder "$TARGET/CLAUDE.md"
+echo "[filled]  Project name '$PROJECT_NAME' inserted into generated context files"
+
 if [[ ! -f "$TARGET/.gitignore" ]]; then
-  cat > "$TARGET/.gitignore" << 'EOF'
+  cat > "$TARGET/.gitignore" <<'EOF'
 # Java
 target/
 *.class
@@ -115,7 +110,7 @@ htmlcov/
 .env.local
 .env.*.local
 
-# Claude Code (personal settings — do not commit)
+# Assistant-local settings
 .claude/settings.local.json
 
 # OS
@@ -125,11 +120,10 @@ EOF
   echo "[created] $TARGET/.gitignore"
 fi
 
-# Create .env.example if missing
 if [[ ! -f "$TARGET/.env.example" ]]; then
   case "$STACK" in
     java-spring-boot)
-      cat > "$TARGET/.env.example" << 'EOF'
+      cat > "$TARGET/.env.example" <<'EOF'
 # Database
 DB_URL=jdbc:postgresql://localhost:5432/mydb
 DB_USERNAME=postgres
@@ -140,7 +134,7 @@ SPRING_PROFILES_ACTIVE=dev
 EOF
       ;;
     python-fastapi)
-      cat > "$TARGET/.env.example" << 'EOF'
+      cat > "$TARGET/.env.example" <<'EOF'
 # Database
 DATABASE_URL=postgresql+asyncpg://postgres:password@localhost:5432/mydb
 
@@ -165,8 +159,7 @@ echo "============================"
 echo ""
 echo " Next steps:"
 echo "  1. cd $TARGET"
-echo "  2. Fill in the WHAT/WHY/HOW sections in CLAUDE.md"
-echo "  3. Copy .env.example to .env and fill in values"
-echo "  4. Initialize your project (Spring Initializr, uv init, etc.)"
-echo "  5. Write your first failing test before any implementation (TDD)"
-echo "  6. See workflows/new-project-setup.md for the full checklist"
+echo "  2. Fill in AGENTS.md with project-specific details"
+echo "  3. Review any emitted adapter files for the tools you selected"
+echo "  4. Copy .env.example to .env and fill in values"
+echo "  5. Start with playbooks/plan.md before writing implementation code"
