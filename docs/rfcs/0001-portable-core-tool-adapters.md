@@ -1,10 +1,16 @@
 # RFC-0001: Portable Core and Tool Adapters
 
+**Document role:** Authoritative
+**Update rule:** Change this file first for architecture, support policy, and adapter-contract decisions.
+
 ## Status
 Proposed
 
 ## Summary
 AIBestPractice should have one authored root source of truth for shared instructions and a separate adapter layer for tool-specific assets. The portable core is `AGENTS.md`, `rules/`, `playbooks/`, `workflows/`, `checklists/`, and `lessons/`. Tool-specific adapters live under `tool-configs/<tool>/`.
+
+This RFC distinguishes portable-core compatibility from first-class adapter support. A tool may be able to consume the portable core without qualifying for a generated adapter.
+The real product goal is universal context availability, not identical loading mechanics across every IDE and CLI.
 
 ## Problem
 The repository claims to be reusable across multiple assistants, but the current application path is still shaped around one adapter stack:
@@ -20,10 +26,42 @@ The result is two conflicting stories:
 1. The content model says the repo is portable.
 2. The generator and layout still treat one tool family as the default execution path.
 
+## Document Role Model
+
+The repo uses four document roles:
+
+- `Authoritative`: binding contracts and architecture policy only
+- `Routing`: where to go next, not policy
+- `Reference`: factual inventories, lookup tables, and implementation detail summaries
+- `Learning`: teaching, reflection, and interview-facing material tied to real work
+
+Current role assignments:
+
+- `docs/rfcs/0001-portable-core-tool-adapters.md` = `Authoritative`
+- `README.md`, `AGENTS.md`, and `docs/operator-guide.md` = `Routing`
+- `docs/universal-context-bootstrap.md`, `docs/tool-support-matrix.md`, and `docs/research-notes.md` = `Reference`
+- `docs/tool-decisions/` = `Reference`
+- `docs/learn/` = `Learning`
+
+Routing and reference docs may summarize this RFC. They must not define policy that is absent from it.
+
+## Named Contracts
+
+- `C1` canonical root contract: `AGENTS.md` is the only authored root AI file
+- `C2` canonical procedure source: `playbooks/` hold authored procedures
+- `C3` thin adapters only: adapters point back to source docs and do not redefine workflow prose
+- `C4` universal context payload: overview, relevant rules, relevant playbooks, verification expectations
+- `C5` support-claim rule: no first-class support without an explicit tier and discovery mechanism
+- `C6` workaround rule: one-step bootstrap only, never a second source of truth
+- `C7` source-first update rule: change authoritative docs first, then routing and adapters
+- `C8` non-trivial change governance: any non-trivial change requires a reviewed written plan before implementation and a PR explainer before opening the PR
+- `C9` learning-doc boundary: learning docs may teach and summarize, but they must not introduce unique mandatory behavior absent from this RFC, workflows, or checklists
+- `C10` routing consistency: any playbook required by a primary workflow must be promoted in the routing model as either a core route or an implementation helper
+
 ## Decisions
 
 ### 1. Canonical root file
-`AGENTS.md` is the only authored root context file. Any root adapter files must stay thin and point back to `AGENTS.md`.
+`AGENTS.md` is the only authored root context file. Shared procedures live in `playbooks/`. Any root adapter files must stay thin and point back to canonical content instead of carrying their own parallel workflow prose.
 
 ### 2. Portable core
 These directories are the reusable, tool-agnostic core:
@@ -44,26 +82,142 @@ Tool-specific assets live under `tool-configs/<tool>/`. That includes:
 - hook examples
 - tool-specific notes
 
-### 4. Generator behavior
-`scripts/apply.sh` and `scripts/init-project.sh` must generate canonical assets first, then emit selected adapters through `--tool claude-code|cursor|codex|all`.
+### 4. Support levels
+The repo uses two support levels:
 
-### 5. Supported tools
-This migration covers:
+- Portable-core compatible: a tool can consume `AGENTS.md`, `rules/`, and `playbooks/` directly, but the repo does not promise generated adapter files.
+- First-class adapter supported: the repo ships explicit `tool-configs/<tool>/` assets and `scripts/apply.sh --tool <tool>` generation for that tool.
+
+Universal context may be delivered through one of three loading tiers:
+
+- Native root discovery
+- Thin adapter shim
+- One documented bootstrap workaround
+
+The exact delivery model for each tool belongs in `docs/tool-support-matrix.md`.
+
+### 5. Minimum context payload
+Every supported loading path must expose the same minimum context payload on first use:
+
+- project overview from `AGENTS.md`
+- relevant files under `rules/`
+- available `playbooks/`
+- verification expectations
+
+Adapters may change the delivery format. They must not change the payload.
+
+### 6. Generator behavior
+`scripts/apply.sh` and `scripts/init-project.sh` must generate canonical assets first, then emit selected adapters through `--tool claude-code|cursor|codex|all`.
+The canonical assets land at the target root.
+If a managed destination already contains different local content, the scripts must preserve the existing file, report the conflict, and exit non-zero instead of overwriting it silently.
+
+### 7. First-class adapter scope
+The current first-class adapter scope is:
 
 - Claude
 - Cursor
 - Codex
 
-Claims for other tools stay out of the docs until the repo ships a real adapter.
+Docs may mention other tools only as portable-core-compatible candidates or roadmap items. Do not claim first-class support until the repo ships a real adapter.
 
-### 6. Agentic review lens
+### 8. Bootstrap workaround convention
+When a tool cannot be represented cleanly as native root discovery or a thin adapter shim, the repo may document one bootstrap workaround instead of shipping a generated adapter.
+
+That workaround must:
+
+- be one small step from a clean checkout
+- point back to `AGENTS.md`, `rules/`, and `playbooks/`
+- avoid creating a second source of truth
+
+Do not add a new `--tool` target for workaround-only tools.
+
+Any workaround must satisfy `C6` and stay outside adapter generation until the discovery contract is proven.
+
+### 9. Non-trivial change governance
+The repo defines `non-trivial` exactly once here.
+
+A change is non-trivial if it:
+
+- touches more than 2 repo-tracked files, or
+- touches authoritative docs, generators, adapters, support claims, migrations, public API/schema/config contracts, or data-model boundaries
+
+For any non-trivial change:
+
+- a reviewed written plan is required before implementation
+- a PR explainer is required before opening the PR
+
+Downstream workflows, checklists, routing docs, and learning docs may reference this rule. They must not redefine it.
+
+### 10. Routing model
+The repo uses a two-tier routing model:
+
+- Core routes:
+  - `playbooks/plan.md`
+  - `playbooks/apply-rules.md`
+  - `playbooks/review.md`
+  - `playbooks/security-check.md`
+  - `playbooks/migration-check.md`
+  - `playbooks/senior-agentic-engineer-review.md`
+- Implementation helpers:
+  - `playbooks/tdd-loop.md`
+  - `playbooks/test.md`
+- Reference-only:
+  - `playbooks/refactor.md`
+  - `playbooks/document.md`
+  - `playbooks/dependency-audit.md`
+
+If a primary workflow requires a playbook, that playbook must appear in either Core routes or Implementation helpers.
+
+### 11. Learning-doc boundary
+`docs/learn/` exists to teach from real repo work.
+
+Learning docs may:
+
+- explain why a change matters
+- summarize trade-offs
+- provide reusable explainer formats
+- point back to real files, plans, and PRs
+
+Learning docs must not:
+
+- create unique mandatory behavior
+- redefine policy that belongs in this RFC
+- describe unmerged branch-local work as shipped history
+
+### 12. Agentic review lens
 “Senior Agentic Engineer” becomes an opt-in review playbook for machine-checkable execution quality. It does not become the default root persona.
+
+### 13. Future adapter expansion
+The follow-up expansion order is:
+
+1. GitHub Copilot
+2. Windsurf
+3. Antigravity, only after its repo-level instruction/config surface is verified
+
+Before any new tool is added to `tool-configs/` or `scripts/apply.sh --tool`, it must pass this evaluation checklist:
+
+- How does the tool discover repo instructions?
+- Can it consume a canonical root file directly?
+- Does it need generated config files?
+- Does it have command, rules, or hook equivalents?
+- Can the repo support it without duplicating canonical prose?
+
+Before any new tool is claimed as first-class support, add a checked-in decision record under `docs/tool-decisions/` using the repo template. That record must state:
+
+- tool name
+- loading tier
+- discovery model
+- emitted or non-emitted adapter files
+- checklist answers
+- pass/fail decision
+- why the decision is safe
 
 ## Non-Goals
 
 - Perfect feature parity across every assistant
 - Rewriting the rules themselves for each tool
 - Adding a provider-specific runtime layer beyond the shipped adapters
+- Adding Copilot, Windsurf, or Antigravity to `--tool` before their adapter contracts are verified
 
 ## Migration Plan
 
@@ -81,6 +235,7 @@ Claims for other tools stay out of the docs until the repo ships a real adapter.
 ### PR2: Playbooks and adapter split
 - Create plain Markdown `playbooks/`.
 - Move slash command, skill, and hook assets under `tool-configs/claude-code/`.
+- Keep command and skill files as metadata wrappers around `playbooks/`, not as parallel authored procedures.
 - Emit those assets only for `claude-code|all`.
 
 ### PR3: Workflow cleanup and agentic review
@@ -93,16 +248,45 @@ Claims for other tools stay out of the docs until the repo ships a real adapter.
 - Fail if canonical docs contain provider-specific syntax or runtime terms.
 - Remove stale duplicates once the checker passes.
 
+### PR5: Adapter expansion planning
+- Keep first-class adapter support limited to Claude, Cursor, and Codex in the current phase.
+- Add `docs/universal-context-bootstrap.md` and `docs/tool-support-matrix.md` as the support contract for cross-tool loading.
+- Write a support-matrix decision note for GitHub Copilot first.
+- Evaluate Windsurf second against the same checklist.
+- Leave Antigravity out of implementation scope until its repo-level instruction/config contract is confirmed.
+
+### PR6: Source-of-truth and learning-layer cleanup
+- Add `docs/operator-guide.md` as the routing entrypoint.
+- Add `docs/learn/` as a light educational layer tied only to real repo work.
+- Demote generic playbooks from the main routing surfaces without deleting them.
+- Require source-first updates when workflows, support policy, or adapter contracts change.
+
+### PR7: Governance and thin-adapter corrections
+- Move non-trivial change governance into this RFC.
+- Adopt the two-tier routing model.
+- Rewrite Cursor assets as true pointer shims.
+- Require branch-aware wording in learning docs until the work is merged.
+- Add an auditable tool-decision record template for future adapter expansion.
+
 ## Backward Compatibility
 - Existing Claude-oriented assets remain available until the portability checker is green.
 - Root adapter files may stay present, but they must no longer be the authored source of truth.
 - Codex continues to rely on `AGENTS.md` directly.
+- The default adapter selection stays narrow (`claude-code`) so re-running the generator does not silently add every adapter to an existing project.
 
 ## Success Criteria
-- There is exactly one authored root instruction file.
+- There is exactly one authored root instruction file and one authored source for shared procedures.
 - Canonical docs avoid provider-specific syntax and runtime controls.
 - Scripts can emit the portable core plus selected adapters.
 - A portability checker prevents regressions in canonical paths.
+- Docs claim first-class adapter support only for Claude, Cursor, and Codex.
+- Every tool mentioned in docs has an explicit loading tier and a concrete discovery or workaround mechanism.
+- Universal context availability is defined as consistent payload, not identical tool behavior.
+- `non-trivial` is defined exactly once in this RFC and downstream docs reuse that definition without restating thresholds.
+- Learning docs contain no unique mandatory behavior absent from this RFC, workflows, or checklists.
+- Every workflow-required playbook is promoted as either a core route or an implementation helper.
+- Every future first-class support claim is backed by a checked-in decision record under `docs/tool-decisions/`.
+- `C1` through `C10` are present in this RFC and later docs do not define policy outside them.
 
 ## Suggested External Review Prompt
 

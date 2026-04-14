@@ -6,12 +6,11 @@ allowed-tools: Read, Glob, Grep, Write, Bash
 
 # /document — Generate Documentation
 
-Generate documentation for `$ARGUMENTS` following `@rules/documentation.md`.
+This file only carries Claude slash-command metadata.
 
-## Steps
+Use `@playbooks/document.md` as the canonical procedure.
 
-1. Determine the documentation type.
-2. Read the existing documentation.
-3. Update only the relevant section.
-4. Verify commands and examples if they are part of the output.
-5. Re-read the generated documentation and remove empty wording.
+## Claude Adapter Notes
+- Read `@AGENTS.md` first.
+- Use `@rules/documentation.md` alongside the playbook.
+- Keep the output scoped to the files named in `$ARGUMENTS`.

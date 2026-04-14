@@ -62,12 +62,22 @@ uv run pytest tests/unit/
 | API design | `rules/api-design.md` |
 | Git | `rules/git.md` |
 
-## Reusable Playbooks
+## Core Routes
 - `playbooks/plan.md`
-- `playbooks/tdd-loop.md`
-- `playbooks/test.md`
+- `playbooks/apply-rules.md`
 - `playbooks/review.md`
 - `playbooks/migration-check.md`
+- `playbooks/security-check.md`
+- `playbooks/senior-agentic-engineer-review.md`
+
+## Implementation Helpers
+- `playbooks/tdd-loop.md`
+- `playbooks/test.md`
+
+## Reference-Only Playbooks
+- `playbooks/refactor.md`
+- `playbooks/document.md`
+- `playbooks/dependency-audit.md`
 
 ## Critical Constraints
 - ALWAYS type-annotate parameters and return values.

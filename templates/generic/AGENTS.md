@@ -49,7 +49,19 @@ Portable root context file for this project.
 | API design | `rules/api-design.md` |
 | Git | `rules/git.md` |
 
-## Reusable Playbooks
+## Core Routes
 - `playbooks/plan.md`
-- `playbooks/test.md`
+- `playbooks/apply-rules.md`
 - `playbooks/review.md`
+- `playbooks/security-check.md`
+- `playbooks/migration-check.md`
+- `playbooks/senior-agentic-engineer-review.md`
+
+## Implementation Helpers
+- `playbooks/tdd-loop.md`
+- `playbooks/test.md`
+
+## Reference-Only Playbooks
+- `playbooks/refactor.md`
+- `playbooks/document.md`
+- `playbooks/dependency-audit.md`

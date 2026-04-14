@@ -1,0 +1,8 @@
+---
+description: Pointer to canonical Spring Boot rules
+alwaysApply: true
+---
+
+Read `rules/spring-boot.md`, `rules/api-design.md`, and `rules/database.md` before editing Spring Boot endpoints or persistence code.
+Use `playbooks/migration-check.md` for schema changes and `playbooks/security-check.md` for security-sensitive work.
+Do not treat this file as a standalone rule source.

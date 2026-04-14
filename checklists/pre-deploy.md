@@ -8,17 +8,17 @@ Run before deploying to any environment beyond local development.
 - [ ] No suppressed security warnings
 
 ## Migration Safety
-- [ ] If there are new migrations, they have been reviewed with `/migration-check`
+- [ ] If there are new migrations, they have been reviewed with `playbooks/migration-check.md`
 - [ ] Migrations are backwards compatible with the current deployed code version
 - [ ] Deploy order: migrate database BEFORE deploying new code
 
 ## Secrets and Config
 - [ ] All required environment variables are set in the target environment
 - [ ] No secrets are in code, Docker images, or CI logs
-- [ ] Run `/security-check` on any code changed since last deploy
+- [ ] Run `playbooks/security-check.md` on any code changed since last deploy
 
 ## Dependency Audit
-- [ ] Run `/dependency-audit` — no new HIGH or CRITICAL CVEs since last deploy
+- [ ] Run `playbooks/dependency-audit.md` — no new HIGH or CRITICAL CVEs since last deploy
 
 ## Rollback Plan
 - [ ] A rollback procedure exists (revert migration + redeploy previous version)

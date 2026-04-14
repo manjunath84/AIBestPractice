@@ -9,12 +9,13 @@ The standard loop for adding a new feature with AI assistance.
 ## Phase 1: Plan (before touching any code)
 
 1. Follow `playbooks/plan.md` or the planning workflow built into your tool.
-2. Provide the feature requirement. Let the assistant explore the codebase and ask clarifying questions.
-3. Get a written plan: which files change, what tests are needed, any migration is required, and how the result will be verified.
-4. Review and approve the plan before proceeding.
-5. For complex features: save the plan to `docs/plans/[feature].md` and commit it.
+2. If the change is non-trivial under the RFC definition, a reviewed written plan is mandatory before implementation.
+3. Provide the feature requirement. Let the assistant explore the codebase and ask clarifying questions.
+4. Get a written plan: which files change, what tests are needed, whether any migration is required, which source docs must change first, and how the result will be verified.
+5. Review and approve the plan before proceeding.
+6. For any non-trivial change under the RFC definition: save the plan to `docs/plans/[feature].md` and commit it.
 
-**Critical:** NEVER skip planning for anything that touches more than 2 files.
+**Critical:** NEVER skip planning for non-trivial work as defined in the RFC.
 
 ---
 
@@ -53,18 +54,20 @@ The standard loop for adding a new feature with AI assistance.
 4. Self-review the PR:
    - Read every line of the diff yourself
    - Verify the PR description explains *what* and *why*
+   - Confirm any workflow, rule, or support-policy change updated the authoritative source before routing docs or adapters
    - Confirm CI passes
 
 ---
 
 ## Phase 5: Ship
 
-1. Create PR against main/trunk.
-2. Request exactly the reviewers who need to approve.
-3. Respond to all review comments.
-4. Merge only when CI passes and approvals are received.
-5. Delete the feature branch after merging.
-6. Deploy and monitor for the first 30 minutes (watch error rate, latency p95).
+1. For any non-trivial PR under the RFC definition, draft a PR explainer before opening the PR. Save it to `docs/learn/prs/[feature-or-branch].md`.
+2. Create PR against main/trunk.
+3. Request exactly the reviewers who need to approve.
+4. Respond to all review comments.
+5. Merge only when CI passes and approvals are received.
+6. Delete the feature branch after merging.
+7. Deploy and monitor for the first 30 minutes (watch error rate, latency p95).
 
 ---
 

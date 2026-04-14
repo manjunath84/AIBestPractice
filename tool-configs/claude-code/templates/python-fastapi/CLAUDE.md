@@ -13,9 +13,18 @@ Read `AGENTS.md` first. It contains the project overview, build and test command
 - `@rules/security.md`
 - `@rules/testing-unit.md`
 - `@rules/testing-integration.md`
+
+Core routes:
 - `@playbooks/plan.md`
-- `@playbooks/tdd-loop.md`
+- `@playbooks/apply-rules.md`
 - `@playbooks/review.md`
+- `@playbooks/security-check.md`
+- `@playbooks/migration-check.md`
+- `@playbooks/senior-agentic-engineer-review.md`
+
+Implementation helpers:
+- `@playbooks/tdd-loop.md`
+- `@playbooks/test.md`
 
 ## Adapter Assets
 - `.claude/commands/ai-best-practice/`

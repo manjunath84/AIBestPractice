@@ -1,5 +1,8 @@
 # AGENTS.md
 
+**Document role:** Routing
+**Policy source:** `docs/rfcs/0001-portable-core-tool-adapters.md`
+
 Portable source of truth for AIBestPractice.
 
 ## What This Repository Is
@@ -17,6 +20,8 @@ AIBestPractice is a modular repository of AI-assisted coding rules, templates, p
   - `tool-configs/claude-code/`
   - `tool-configs/cursor/`
   - `tool-configs/codex/`
+  - first-class adapter support is intentionally limited to those three tool families
+  - see the reference docs for loading tiers and support details
 - Scripts:
   - `scripts/apply.sh`
   - `scripts/init-project.sh`
@@ -25,14 +30,14 @@ AIBestPractice is a modular repository of AI-assisted coding rules, templates, p
 
 ## How to Apply to a Project
 ```bash
-# Emit canonical files plus every supported adapter
-./scripts/apply.sh --target /path/to/project --stack python-fastapi --tool all
+# Emit canonical files plus the default Claude adapter set
+./scripts/apply.sh --target /path/to/project --stack python-fastapi --tool claude-code
 
 # Emit canonical files plus a single adapter set
 ./scripts/apply.sh --target /path/to/project --stack generic --tool codex
 
 # Interactive setup
-./scripts/init-project.sh --tool all
+./scripts/init-project.sh --tool claude-code
 ```
 
 ## Core Principles
@@ -64,18 +69,29 @@ ALWAYS read the relevant rule file before editing that domain:
 | Documentation | `rules/documentation.md` |
 | Performance | `rules/performance.md` |
 
-## Reusable Playbooks
+## Core Routes
 - `playbooks/plan.md`
-- `playbooks/tdd-loop.md`
-- `playbooks/test.md`
+- `playbooks/apply-rules.md`
 - `playbooks/review.md`
 - `playbooks/security-check.md`
+- `playbooks/migration-check.md`
+- `playbooks/senior-agentic-engineer-review.md`
+
+## Implementation Helpers
+- `playbooks/tdd-loop.md`
+- `playbooks/test.md`
+
+## Reference-Only Playbooks
 - `playbooks/refactor.md`
 - `playbooks/document.md`
-- `playbooks/apply-rules.md`
-- `playbooks/migration-check.md`
 - `playbooks/dependency-audit.md`
+
+## Operator Routing
+- Use `docs/operator-guide.md` to choose the right playbook or reference doc for the task.
+- Use `docs/learn/` when you need the teaching layer, project journey, or interview-facing explanations.
 
 ## Change Management
 - Read `docs/rfcs/0001-portable-core-tool-adapters.md` before changing generators or adapter layout.
+- Read `docs/universal-context-bootstrap.md` before changing support claims or adding new tool-loading paths.
 - Run `scripts/verify-portability.sh` before claiming canonical docs are adapter-free.
+- Do not add a new `--tool` target until the tool has a verified adapter contract and a written evaluation against the expansion checklist in the RFC.

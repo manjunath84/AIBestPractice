@@ -39,6 +39,7 @@ verify_symlinks() {
     "$dir/checklists"
     "$dir/workflows"
     "$dir/.claude"
+    "$dir/.cursor"
   )
   local dead_count=0
   local root

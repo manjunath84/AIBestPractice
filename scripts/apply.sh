@@ -8,19 +8,20 @@ AIBP_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 TARGET=""
 STACK=""
-TOOL="all"
+TOOL="claude-code"
 USE_COPY=false
 DRY_RUN=false
+CONFLICT_COUNT=0
 
 usage() {
   cat <<'EOF'
 Usage:
-  ./scripts/apply.sh --target /path/to/project --stack java-spring-boot --tool all
+  ./scripts/apply.sh --target /path/to/project --stack java-spring-boot --tool claude-code
 
 Options:
   --target DIR    Target project directory (required)
   --stack STACK   java-spring-boot | python-fastapi | generic (required)
-  --tool TOOL     claude-code | cursor | codex | all (default: all)
+  --tool TOOL     claude-code | cursor | codex | all (default: claude-code)
   --copy          Copy managed files instead of symlinking them
   --dry-run       Print what would be done without changing files
 EOF
@@ -81,6 +82,20 @@ link_or_copy_file() {
     return
   fi
 
+  if [[ -L "$dst" ]]; then
+    if [[ "$(readlink "$dst")" != "$src" ]]; then
+      echo "[conflict] $dst links to a different source: $(readlink "$dst")"
+      CONFLICT_COUNT=$((CONFLICT_COUNT + 1))
+      return
+    fi
+  elif [[ -e "$dst" ]]; then
+    if ! cmp -s "$src" "$dst"; then
+      echo "[conflict] $dst exists and differs from managed source; not overwritten"
+      CONFLICT_COUNT=$((CONFLICT_COUNT + 1))
+      return
+    fi
+  fi
+
   mkdir -p "$dst_dir"
 
   if [[ "$USE_COPY" = true ]]; then
@@ -97,7 +112,7 @@ copy_if_missing() {
   local dst="$2"
   local label="$3"
 
-  if [[ -f "$dst" ]]; then
+  if [[ -e "$dst" || -L "$dst" ]]; then
     echo "[exists]  $dst (not overwritten)"
     return
   fi
@@ -110,6 +125,18 @@ copy_if_missing() {
   mkdir -p "$(dirname "$dst")"
   cp "$src" "$dst"
   echo "[created] $dst ($label)"
+}
+
+warn_on_portable_root_dirs() {
+  local dir
+  local path
+
+  for dir in rules playbooks checklists workflows; do
+    path="$TARGET/$dir"
+    if [[ -d "$path" ]] && find "$path" -mindepth 1 -maxdepth 1 -print -quit | grep -q .; then
+      echo "[warning] $path already exists. Conflicting files will be preserved and reported."
+    fi
+  done
 }
 
 emit_markdown_dir() {
@@ -184,10 +211,10 @@ emit_claude_adapter() {
     link_or_copy_file "$cmd" "$TARGET/.claude/commands/ai-best-practice/$(basename "$cmd")"
   done
 
-  for skill_dir in "$AIBP_DIR/tool-configs/claude-code/skills"/*/; do
+  for skill_dir in "$AIBP_DIR/tool-configs/claude-code/skills"/*; do
     [[ -d "$skill_dir" ]] || continue
     skill_name="$(basename "$skill_dir")"
-    link_or_copy_file "$skill_dir/SKILL.md" "$TARGET/.claude/skills/$skill_name/SKILL.md"
+    link_or_copy_file "${skill_dir%/}/SKILL.md" "$TARGET/.claude/skills/$skill_name/SKILL.md"
   done
 
   for hook in "$AIBP_DIR/tool-configs/claude-code/hooks"/*.json; do
@@ -204,17 +231,24 @@ emit_claude_adapter() {
 }
 
 emit_cursor_adapter() {
+  local rules_dir="$AIBP_DIR/tool-configs/cursor/templates/$STACK/.cursor/rules"
+  local rule
+
   copy_if_missing \
     "$AIBP_DIR/tool-configs/cursor/.cursorrules.example" \
     "$TARGET/.cursorrules" \
     "Cursor adapter"
+
+  if [[ -d "$rules_dir" ]]; then
+    for rule in "$rules_dir"/*.mdc; do
+      [[ -e "$rule" ]] || continue
+      link_or_copy_file "$rule" "$TARGET/.cursor/rules/$(basename "$rule")"
+    done
+  fi
 }
 
 emit_codex_adapter() {
-  copy_if_missing \
-    "$AIBP_DIR/tool-configs/codex/README.md" \
-    "$TARGET/.codex/README.md" \
-    "Codex adapter notes"
+  echo "[info]    codex uses AGENTS.md directly; no extra adapter files emitted"
 }
 
 echo "============================"
@@ -227,6 +261,8 @@ echo " Tool(s):  $TOOL"
 echo " Mode:     $([ "$USE_COPY" = true ] && echo 'copy' || echo 'symlink')"
 echo " Dry-run:  $DRY_RUN"
 echo "----------------------------"
+
+warn_on_portable_root_dirs
 
 emit_rules
 emit_portable_docs
@@ -243,10 +279,17 @@ if supports_tool codex; then
   emit_codex_adapter
 fi
 
+if [[ $CONFLICT_COUNT -gt 0 ]]; then
+  echo "----------------------------"
+  echo " Found $CONFLICT_COUNT conflict(s). Existing files were preserved."
+  echo " Resolve the reported conflicts and re-run apply.sh."
+  exit 1
+fi
+
 echo "----------------------------"
 echo " Done."
 echo ""
 echo " Next steps:"
 echo "  1. Fill in the project-specific sections in $TARGET/AGENTS.md"
-echo "  2. Review the emitted adapter files for the tools you selected"
+echo "  2. Review any emitted adapter files for the tools you selected"
 echo "  3. Start with $TARGET/playbooks/plan.md for your first scoped change"

@@ -7,15 +7,10 @@ user-invocable: true
 
 # Dependency Audit Skill
 
-Check all dependencies for known CVEs and outdated versions.
+This file only carries Claude skill activation metadata.
 
-## When This Skill Activates
-- A dependency manifest is modified.
-- Before creating a release branch.
+Use `@playbooks/dependency-audit.md` as the canonical procedure.
 
-## Steps
-1. Run the vulnerability audit tool for the ecosystem in use.
-2. Check for outdated dependencies and plugins.
-3. Separate exploitable vulnerabilities from routine upgrade work.
-4. Upgrade the smallest safe set first.
-5. Run tests after every change.
+## Claude Adapter Notes
+- Read `@AGENTS.md` first.
+- Use the skill metadata here only to decide when the playbook should be loaded.

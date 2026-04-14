@@ -4,18 +4,6 @@ Cursor adapter for a project that uses AIBestPractice.
 
 ## Canonical Context
 - Read `AGENTS.md` first.
-- Use `rules/` for domain rules and `playbooks/` for reusable workflows.
-- Keep this file thin. Shared guidance belongs in `AGENTS.md`.
-
-## Non-Negotiables
-- ALWAYS read the relevant rule file before editing a domain.
-- ALWAYS search for existing implementations before writing new code.
-- ALWAYS run tests after every change and fix failures before committing.
-- NEVER use weak wording in rules. Use ALWAYS/NEVER language.
-
-## Quick Reminders
-- Controllers or routers map requests and responses only.
-- Services hold business logic.
-- Repositories handle data access.
-- Integration tests use a real database, not a stand-in.
-- Multi-step changes need a machine-checkable verification path.
+- Then read the relevant files under `rules/` for the domain you are touching.
+- Then use the relevant files under `playbooks/` for planning, implementation, testing, and review.
+- Keep this file thin. Shared guidance belongs in `AGENTS.md`, `rules/`, and `playbooks/`.

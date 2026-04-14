@@ -6,14 +6,11 @@ allowed-tools: Read, Glob, Grep, Bash
 
 # /review — Code Review Checklist
 
-Run this checklist on the current diff or the files specified in `$ARGUMENTS`.
+This file only carries Claude slash-command metadata.
 
-## Steps
+Use `@playbooks/review.md` as the canonical procedure.
 
-1. **Get the diff.**
-2. **Check correctness.**
-3. **Check security** by reading `@rules/security.md`.
-4. **Check architecture.**
-5. **Check language-specific traps.**
-6. **Check tests.**
-7. **Report** findings as blocker, suggestion, or nit.
+## Claude Adapter Notes
+- Read `@AGENTS.md` first.
+- Pull in `@rules/security.md` before reporting findings.
+- Keep the output findings-first and cite files or line numbers whenever possible.

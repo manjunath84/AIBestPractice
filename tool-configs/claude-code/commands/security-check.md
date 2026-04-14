@@ -6,15 +6,11 @@ allowed-tools: Read, Glob, Grep, Bash
 
 # /security-check — Security Vulnerability Scan
 
-Scan `$ARGUMENTS` (or the whole project) for common security problems.
+This file only carries Claude slash-command metadata.
 
-## Steps
+Use `@playbooks/security-check.md` as the canonical procedure.
 
-1. **Read `@rules/security.md`.**
-2. **Scan for secrets.**
-3. **Scan for SQL injection.**
-4. **Scan for unsafe execution or deserialization.**
-5. **Check input validation at API boundaries.**
-6. **Check authentication and authorization coverage.**
-7. **Check dependency vulnerabilities.**
-8. **Report findings** by severity.
+## Claude Adapter Notes
+- Read `@AGENTS.md` first.
+- Pull in `@rules/security.md` before scanning.
+- Report findings by severity with a concrete remediation step.

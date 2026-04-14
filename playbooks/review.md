@@ -29,7 +29,10 @@ Run this playbook on a diff before committing or approving a change.
    - new logic is covered
    - at least one unhappy path is tested
    - integration tests use real infrastructure where required
-7. Report findings as blocker, suggestion, or nit.
+7. Check source-of-truth discipline:
+   - if the change touched rules, workflows, generators, adapters, or support claims, the authoritative source changed first
+   - if the PR is non-trivial under the RFC definition, a PR explainer exists and matches the diff
+8. Report findings as blocker, suggestion, or nit.
 
 ## Review Standard
 If there are no issues, say so explicitly and still mention any residual testing gap or unverified area.

@@ -1,0 +1,8 @@
+---
+description: Pointer to canonical Java rules for Spring Boot projects
+alwaysApply: true
+---
+
+Read `rules/java.md` before editing Java code in this project.
+Use `playbooks/tdd-loop.md` during implementation and `playbooks/review.md` before finalizing changes.
+Do not treat this file as a standalone rule source.

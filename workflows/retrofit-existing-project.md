@@ -25,17 +25,24 @@ Understand:
 - Are there linter/formatter configs? (`.editorconfig`, `pom.xml` checkstyle, `.flake8`, `ruff.toml`)
 - What CI system is in use?
 
-### 2. Apply AIBestPractice without overwriting existing files
+### 2. Apply AIBestPractice with an explicit adapter set
 ```bash
-~/AIBestPractice/scripts/apply.sh --target . --stack [java-spring-boot|python-fastapi|generic] --tool all
-# The script checks before overwriting — existing root context files are NOT replaced
+~/AIBestPractice/scripts/apply.sh --target . --stack [java-spring-boot|python-fastapi|generic] --tool [claude-code|cursor|codex|all]
 ```
+
+The script emits the portable core at the project root (`AGENTS.md`, `rules/`, `playbooks/`, `checklists/`, `workflows/`).
+If a managed destination already contains different local content, the script preserves the existing file, reports the conflict, and exits non-zero instead of replacing it.
 
 If `AGENTS.md` already exists:
 - Read it
 - Identify gaps: does it cover project overview, build or test commands, and rule references?
 - Add missing sections using `templates/AGENTS.md.template` as a guide
 - Do NOT delete existing custom instructions
+
+If the project already has local files under `rules/`, `playbooks/`, `checklists/`, or `workflows/`:
+- Review the reported conflicts
+- Decide whether those files should stay local, move elsewhere, or be replaced by managed links
+- Re-run `apply.sh` only after the conflict is resolved intentionally
 
 ### 3. Gap analysis
 Use `playbooks/apply-rules.md` for an automated checklist, or manually check:

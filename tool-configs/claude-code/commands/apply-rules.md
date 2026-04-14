@@ -6,21 +6,12 @@ allowed-tools: Read, Glob, Grep, Bash, Write
 
 # /apply-rules — Apply AIBestPractice to a Project
 
-Apply AIBestPractice to an existing project at `$ARGUMENTS` (or the current directory).
+This file only carries Claude slash-command metadata.
 
-## Steps
+Use `@playbooks/apply-rules.md` as the canonical procedure.
 
-1. **Detect the project stack.**
-2. **Check for existing context files.**
-   - `AGENTS.md`
-   - `CLAUDE.md`
-   - `.cursorrules`
-   - `.claude/settings.json`
-3. **Run the apply script.**
-   ```bash
-   ./scripts/apply.sh --target "${1:-.}" --stack "[detected stack]" --tool all
-   ```
-4. **Review the emitted files.**
-5. **Update `AGENTS.md`** with project-specific context.
-6. **Review `lessons/lessons.md`** for the most relevant past mistakes.
-7. **Report** files created, gaps found, and the next verification step.
+## Claude Adapter Notes
+- Read `@AGENTS.md` first.
+- Detect the stack before emitting files.
+- Pick one explicit tool set unless the user asked for every adapter.
+- Report conflicts instead of silently replacing local project files.

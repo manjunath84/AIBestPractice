@@ -1,6 +1,6 @@
 # Planning Playbook
 
-Use this playbook before starting any feature or bug fix.
+Use this playbook before starting any feature or bug fix. It is the plan format used when the RFC classifies a change as non-trivial.
 
 ## Relevant References
 - `AGENTS.md`
@@ -22,15 +22,18 @@ Use this playbook before starting any feature or bug fix.
    - domain model
    - migration
    - tests
-4. Draft a written plan. Save it somewhere stable such as `docs/plans/[feature-name].md` if the repo uses plan documents.
+4. Draft a written plan. Save it to `docs/plans/[feature-name].md`.
 5. Include:
    - goal
    - files to change
    - new files needed
+   - source-of-truth docs that must change first
    - migration impact
    - test plan
+   - verification commands or screenshots
    - definition of done
-6. Review the plan before writing implementation code.
+6. If the change affects generators, adapters, support claims, workflows, or other source-of-truth docs, list the update order explicitly: authoritative source first, routing and adapters second.
+7. Review the plan before writing implementation code.
 
 ## A Good Definition of Done
 - All relevant tests pass
