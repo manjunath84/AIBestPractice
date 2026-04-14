@@ -1,7 +1,7 @@
 # Journey
 
 **Document role:** Learning
-**Evidence rule:** Every entry must point to real files, real branches, or real PR explainers. Do not add speculative milestones.
+**Evidence note:** Each entry links to real files, real branches, or real PR explainers. Speculative milestones stay out of this file.
 
 ## 2026-04-14 — In progress on the current refactor branch: moved architecture policy into one authoritative RFC
 

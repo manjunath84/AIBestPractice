@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# verify-portability.sh — fail if canonical docs drift back into adapter-specific syntax
-# and if Cursor shims stop being thin pointer adapters.
+# verify-portability.sh — fail if canonical docs drift back into adapter-specific syntax,
+# if learning docs drift into shadow policy, and if Cursor shims stop being thin pointer adapters.
 
 set -euo pipefail
 shopt -s nullglob
@@ -23,6 +23,16 @@ CANONICAL_FILES=(
   "templates/generic/AGENTS.md"
   "templates/java-spring-boot/AGENTS.md"
   "templates/python-fastapi/AGENTS.md"
+)
+
+# Intentionally excluded from canonical scanning:
+# - `CLAUDE.md`
+# - `tool-configs/**`
+# Those paths are adapter assets by design and are audited separately where appropriate.
+
+LEARNING_DOC_FILES=(
+  docs/learn/*.md
+  docs/learn/prs/*.md
 )
 
 CANONICAL_PATTERNS=(
@@ -53,6 +63,25 @@ CURSOR_REGEX_PATTERNS=(
   '^- ALWAYS '
   '^- NEVER '
   '^```'
+)
+
+LEARNING_FIXED_PATTERNS=(
+  "## Required Sections"
+  "Do not "
+  "Only turn "
+  "Keep each "
+  "Point back "
+  "- Do not "
+  "- Only turn "
+  "- Keep each "
+  "- Point back "
+)
+
+LEARNING_REGEX_PATTERNS=(
+  '\bALWAYS\b'
+  '\bNEVER\b'
+  '\bMUST\b'
+  '\bmust\b'
 )
 
 status=0
@@ -167,6 +196,81 @@ self_test_canonical() {
   return 0
 }
 
+run_learning_doc_audit() {
+  local output_file="$1"
+  shift
+  local pattern
+  local match
+  local pattern_failed=0
+
+  echo "Checking learning docs for shadow-policy drift..."
+
+  for pattern in "${LEARNING_FIXED_PATTERNS[@]}"; do
+    : > "$output_file"
+    if search_fixed_pattern "$pattern" "$@" >"$output_file" 2>/dev/null; then
+      pattern_failed=0
+      while IFS= read -r match; do
+        [[ -n "$match" ]] || continue
+        if [[ $pattern_failed -eq 0 ]]; then
+          echo "Learning docs should stay descriptive. Found forbidden phrase: $pattern"
+          pattern_failed=1
+        fi
+        echo "$match"
+        status=1
+      done < "$output_file"
+    fi
+  done
+
+  for pattern in "${LEARNING_REGEX_PATTERNS[@]}"; do
+    : > "$output_file"
+    if search_regex_pattern "$pattern" "$@" >"$output_file" 2>/dev/null; then
+      pattern_failed=0
+      while IFS= read -r match; do
+        [[ -n "$match" ]] || continue
+        if [[ $pattern_failed -eq 0 ]]; then
+          echo "Learning docs should stay descriptive. Found forbidden policy token: $pattern"
+          pattern_failed=1
+        fi
+        echo "$match"
+        status=1
+      done < "$output_file"
+    fi
+  done
+}
+
+self_test_learning_audit() {
+  local tmpdir="$1"
+  local tmpout="$2"
+
+  mkdir -p "$tmpdir/docs/learn/prs"
+
+  printf '%s\n' 'This note links back to real files and stays descriptive.' > "$tmpdir/docs/learn/good.md"
+  status=0
+  run_learning_doc_audit "$tmpout" "$tmpdir/docs/learn/good.md"
+  if [[ $status -ne 0 ]]; then
+    echo "Self-test failed: descriptive learning doc triggered a violation"
+    return 1
+  fi
+
+  printf '%s\n' 'Do not invent stories.' > "$tmpdir/docs/learn/bad.md"
+  status=0
+  run_learning_doc_audit "$tmpout" "$tmpdir/docs/learn/bad.md"
+  if [[ $status -eq 0 ]]; then
+    echo "Self-test failed: learning-doc policy phrase was not detected"
+    return 1
+  fi
+
+  printf '%s\n' 'This explainer must define policy.' > "$tmpdir/docs/learn/prs/bad.md"
+  status=0
+  run_learning_doc_audit "$tmpout" "$tmpdir/docs/learn/prs/bad.md"
+  if [[ $status -eq 0 ]]; then
+    echo "Self-test failed: lowercase must token was not detected"
+    return 1
+  fi
+
+  return 0
+}
+
 run_cursor_adapter_audit() {
   local output_file="$1"
   shift
@@ -263,6 +367,10 @@ self_test() {
     rm -rf "$tmpdir" "$tmpout"
     exit 1
   fi
+  if ! self_test_learning_audit "$tmpdir" "$tmpout"; then
+    rm -rf "$tmpdir" "$tmpout"
+    exit 1
+  fi
   if ! self_test_cursor_audit "$tmpdir" "$tmpout"; then
     rm -rf "$tmpdir" "$tmpout"
     exit 1
@@ -278,6 +386,7 @@ run_default() {
   tmp_output="$(mktemp)"
   status=0
   run_canonical_scan "$tmp_output" "${CANONICAL_FILES[@]}"
+  run_learning_doc_audit "$tmp_output" "${LEARNING_DOC_FILES[@]}"
   run_cursor_adapter_audit "$tmp_output" "${CURSOR_ADAPTER_FILES[@]}"
   rm -f "$tmp_output"
 

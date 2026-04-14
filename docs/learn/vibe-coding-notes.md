@@ -35,7 +35,7 @@ Evidence:
 
 ### 4. Commands and playbooks should earn their maintenance cost
 
-The current routing model on this branch uses two levels. Core routes cover planning, rule application, review, security, migration safety, and agentic execution review. Implementation helpers like `tdd-loop` and `test` stay promoted where the workflows depend on them. The remaining playbooks stay available, but they are not treated as equal entrypoints.
+The current routing model on this branch uses two levels. Core routes cover planning, rule application, review, security, migration safety, and agentic execution review. Implementation helpers like `tdd-loop`, `test`, and `dependency-audit` stay promoted where workflows or deployment checks depend on them. The remaining playbooks stay available, but they are not treated as equal entrypoints.
 
 Evidence:
 - `README.md`
@@ -64,4 +64,4 @@ Evidence:
 - The journey notes attach “why” explanations to real artifacts.
 - The PR explainer template gives a reusable format when the governance docs require an explainer.
 - The interview-prep layer stays useful only when it points back to real files, plans, and merged or explicitly in-progress work.
-- New learning docs should appear only when a real decision or recurring question makes them necessary.
+- New learning docs are most valuable when a real decision or recurring question makes them necessary.

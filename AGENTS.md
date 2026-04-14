@@ -80,11 +80,11 @@ ALWAYS read the relevant rule file before editing that domain:
 ## Implementation Helpers
 - `playbooks/tdd-loop.md`
 - `playbooks/test.md`
+- `playbooks/dependency-audit.md`
 
 ## Reference-Only Playbooks
 - `playbooks/refactor.md`
 - `playbooks/document.md`
-- `playbooks/dependency-audit.md`
 
 ## Operator Routing
 - Use `docs/operator-guide.md` to choose the right playbook or reference doc for the task.

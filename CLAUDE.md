@@ -29,6 +29,7 @@ The authored source of truth lives in `AGENTS.md`. Read `@AGENTS.md` first.
 - Implementation helpers:
   - `@playbooks/tdd-loop.md`
   - `@playbooks/test.md`
+  - `@playbooks/dependency-audit.md`
 
 ## Adapter Assets
 - Claude-only command assets live in `tool-configs/claude-code/commands/`.

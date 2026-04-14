@@ -161,10 +161,10 @@ The repo uses a two-tier routing model:
 - Implementation helpers:
   - `playbooks/tdd-loop.md`
   - `playbooks/test.md`
+  - `playbooks/dependency-audit.md`
 - Reference-only:
   - `playbooks/refactor.md`
   - `playbooks/document.md`
-  - `playbooks/dependency-audit.md`
 
 If a primary workflow requires a playbook, that playbook must appear in either Core routes or Implementation helpers.
 

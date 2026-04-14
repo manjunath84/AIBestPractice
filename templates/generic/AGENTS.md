@@ -60,8 +60,8 @@ Portable root context file for this project.
 ## Implementation Helpers
 - `playbooks/tdd-loop.md`
 - `playbooks/test.md`
+- `playbooks/dependency-audit.md`
 
 ## Reference-Only Playbooks
 - `playbooks/refactor.md`
 - `playbooks/document.md`
-- `playbooks/dependency-audit.md`

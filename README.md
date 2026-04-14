@@ -55,11 +55,11 @@ Core routes:
 Implementation helpers:
 - `playbooks/tdd-loop.md`
 - `playbooks/test.md`
+- `playbooks/dependency-audit.md`
 
 Reference-only playbooks:
 - `playbooks/refactor.md`
 - `playbooks/document.md`
-- `playbooks/dependency-audit.md`
 
 ## Reference Docs
 

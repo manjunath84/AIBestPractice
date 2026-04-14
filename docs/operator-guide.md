@@ -38,6 +38,7 @@ These are part of normal execution when the workflow calls for them:
 
 - `playbooks/tdd-loop.md`
 - `playbooks/test.md`
+- `playbooks/dependency-audit.md`
 
 ## Reference-Only Playbooks
 
@@ -45,7 +46,6 @@ These remain available, but they are not promoted as primary routing entrypoints
 
 - `playbooks/refactor.md`
 - `playbooks/document.md`
-- `playbooks/dependency-audit.md`
 
 ## Learning Layer
 

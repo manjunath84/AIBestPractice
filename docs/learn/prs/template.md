@@ -5,7 +5,7 @@
 
 Create a new file under `docs/learn/prs/` named after the branch, ticket, or PR topic. The explainer is a teaching artifact and a review aid. It does not replace the authoritative source docs.
 
-## Required Sections
+## Explainer Sections
 
 1. Summary
    - One short paragraph describing the problem and the intended outcome.
@@ -21,7 +21,7 @@ Create a new file under `docs/learn/prs/` named after the branch, ticket, or PR 
 6. Risks and follow-ups
    - What is still not covered, and what should be checked next.
 7. Evidence links
-   - Point back to real files, plans, issues, or RFC sections.
+   - Link back to real files, plans, issues, or RFC sections.
 
 ## Skeleton
 
@@ -57,4 +57,4 @@ Create a new file under `docs/learn/prs/` named after the branch, ticket, or PR 
 
 - Capture rationale while the trade-offs are fresh.
 - If the change is still branch-local, say so directly.
-- Point back to the RFC, workflows, and checklists for the actual mandate.
+- The actual mandate lives in the RFC, workflows, and checklists.

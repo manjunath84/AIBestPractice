@@ -22,6 +22,7 @@ Core routes:
 Implementation helpers:
 - `@playbooks/tdd-loop.md`
 - `@playbooks/test.md`
+- `@playbooks/dependency-audit.md`
 
 ## Adapter Assets
 - `.claude/commands/ai-best-practice/`

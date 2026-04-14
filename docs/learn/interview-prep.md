@@ -1,7 +1,7 @@
 # Interview Prep
 
 **Document role:** Learning
-**Evidence rule:** Every answer in this file must trace back to real files, real plans, or merged PRs. If a change is still branch-local, say that it is in progress instead of presenting it as shipped work.
+**Evidence note:** Each answer traces back to real files, real plans, or merged PRs. If a change is still branch-local, describe it as in progress rather than shipped work.
 
 ## Status Note
 
@@ -41,11 +41,11 @@ Evidence:
 - `checklists/ai-code-acceptance.md`
 - `docs/learn/prs/template.md`
 
-## STAR Story Rule
+## STAR Story Notes
 
-- Only turn a change into a STAR story after it has a real merged PR or a stable, reviewable explainer.
-- Keep each story tied to a specific decision, trade-off, and verification path.
-- Point back to files, RFC sections, and PR explainers instead of relying on memory alone.
+- A change becomes interview-ready after it has a real merged PR or a stable, reviewable explainer.
+- Strong stories stay tied to a specific decision, trade-off, and verification path.
+- The most useful examples link back to files, RFC sections, and PR explainers instead of relying on memory alone.
 
 ## Evidence Map
 

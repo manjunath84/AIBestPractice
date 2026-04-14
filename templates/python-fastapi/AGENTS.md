@@ -73,11 +73,11 @@ uv run pytest tests/unit/
 ## Implementation Helpers
 - `playbooks/tdd-loop.md`
 - `playbooks/test.md`
+- `playbooks/dependency-audit.md`
 
 ## Reference-Only Playbooks
 - `playbooks/refactor.md`
 - `playbooks/document.md`
-- `playbooks/dependency-audit.md`
 
 ## Critical Constraints
 - ALWAYS type-annotate parameters and return values.
