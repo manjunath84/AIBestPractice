@@ -7,7 +7,7 @@
 
 ### 1. Keep policy in one place
 
-The most useful shift was moving architecture and support decisions into one RFC instead of letting `README.md`, `AGENTS.md`, and support docs drift into shadow policy.
+On the current refactor branch, the most useful shift has been moving architecture and support decisions into one RFC instead of letting `README.md`, `AGENTS.md`, and support docs drift into shadow policy.
 
 Evidence:
 - `docs/rfcs/0001-portable-core-tool-adapters.md`
@@ -16,7 +16,7 @@ Evidence:
 
 ### 2. Treat context window as a budget
 
-The repo works better when root context and tool adapters stay short, while detailed procedures live in `playbooks/` and the deep rationale lives in docs. Thin adapters reduce both token cost and drift risk.
+On the current refactor branch, the repo is easier to use when root context and tool adapters stay short, while detailed procedures live in `playbooks/` and the deep rationale lives in docs. Thin adapters reduce both token cost and drift risk.
 
 Evidence:
 - `AGENTS.md`
@@ -35,7 +35,7 @@ Evidence:
 
 ### 4. Commands and playbooks should earn their maintenance cost
 
-The current routing model on this branch uses two levels. Core routes cover planning, rule application, review, security, migration safety, and agentic execution review. Implementation helpers like `tdd-loop`, `test`, and `dependency-audit` stay promoted where workflows or deployment checks depend on them. The remaining playbooks stay available, but they are not treated as equal entrypoints.
+The current routing model on this branch uses two levels. Core routes cover planning, rule application, review, security, and migration safety. Opt-in or workflow-driven helpers such as `senior-agentic-engineer-review`, `tdd-loop`, `test`, and `dependency-audit` stay promoted where execution quality or deployment checks depend on them. The remaining playbooks stay available, but they are not treated as equal entrypoints.
 
 Evidence:
 - `README.md`

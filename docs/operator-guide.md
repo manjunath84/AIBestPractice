@@ -29,13 +29,12 @@ Use this file to route work. It does not define architecture or support policy o
   - `playbooks/security-check.md`
 - Validate migration safety:
   - `playbooks/migration-check.md`
-- Review autonomous or multi-step agent execution:
-  - `playbooks/senior-agentic-engineer-review.md`
 
 ## Implementation Helpers
 
 These are part of normal execution when the workflow calls for them:
 
+- `playbooks/senior-agentic-engineer-review.md` for opt-in autonomous or multi-step execution review
 - `playbooks/tdd-loop.md`
 - `playbooks/test.md`
 - `playbooks/dependency-audit.md`

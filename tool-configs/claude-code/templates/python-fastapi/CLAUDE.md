@@ -2,30 +2,9 @@
 
 Claude adapter for **[PROJECT_NAME]**.
 
-## Canonical Context
-Read `AGENTS.md` first. It contains the project overview, build and test commands, rules, and reusable playbooks.
-
-## Quick Links
-- `@AGENTS.md`
-- `@rules/general.md`
-- `@rules/python.md`
-- `@rules/fastapi.md`
-- `@rules/security.md`
-- `@rules/testing-unit.md`
-- `@rules/testing-integration.md`
-
-Core routes:
-- `@playbooks/plan.md`
-- `@playbooks/apply-rules.md`
-- `@playbooks/review.md`
-- `@playbooks/security-check.md`
-- `@playbooks/migration-check.md`
-- `@playbooks/senior-agentic-engineer-review.md`
-
-Implementation helpers:
-- `@playbooks/tdd-loop.md`
-- `@playbooks/test.md`
-- `@playbooks/dependency-audit.md`
+Read `AGENTS.md` first.
+Use the routing sections in `AGENTS.md` to choose the right `playbooks/`, `workflows/`, and `checklists/` for the current task.
+Pull in the relevant files under `@rules/` for the area you are touching.
 
 ## Adapter Assets
 - `.claude/commands/ai-best-practice/`

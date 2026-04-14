@@ -9,8 +9,4 @@ allowed-tools: Read, Glob, Grep, Edit, Bash
 This file only carries Claude slash-command metadata.
 
 Use `@playbooks/refactor.md` as the canonical procedure.
-
-## Claude Adapter Notes
-- Read `@AGENTS.md` first.
-- Pull in the language-specific rule files before editing.
-- Keep the response focused on behavior-preserving changes and verification.
+Read `@AGENTS.md` first.

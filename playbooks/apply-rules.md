@@ -6,9 +6,8 @@ Use this playbook when introducing AIBestPractice into an existing project.
 1. Detect the stack from build files and application entry points.
 2. Check for existing context files:
    - `AGENTS.md`
-   - `CLAUDE.md`
-   - `.cursorrules`
-   - `.claude/settings.json`
+   - any existing root adapter file
+   - any existing repo-local tool instruction directory or settings file that would overlap with emitted adapters
 3. Run:
    ```bash
    ./scripts/apply.sh --target /path/to/project --stack [detected stack] --tool [claude-code|cursor|codex|all]

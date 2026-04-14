@@ -7,7 +7,7 @@
 Proposed
 
 ## Summary
-AIBestPractice should have one authored root source of truth for shared instructions and a separate adapter layer for tool-specific assets. The portable core is `AGENTS.md`, `rules/`, `playbooks/`, `workflows/`, `checklists/`, and `lessons/`. Tool-specific adapters live under `tool-configs/<tool>/`.
+AIBestPractice should have one authored root source of truth for shared instructions and a separate adapter layer for tool-specific assets. The portable core is `AGENTS.md`, `rules/`, `playbooks/`, `workflows/`, `checklists/`, `lessons/`, and the stack-specific `templates/*/AGENTS.md` starters. Tool-specific adapters live under `tool-configs/<tool>/`.
 
 This RFC distinguishes portable-core compatibility from first-class adapter support. A tool may be able to consume the portable core without qualifying for a generated adapter.
 The real product goal is universal context availability, not identical loading mechanics across every IDE and CLI.
@@ -50,7 +50,7 @@ Routing and reference docs may summarize this RFC. They must not define policy t
 - `C1` canonical root contract: `AGENTS.md` is the only authored root AI file
 - `C2` canonical procedure source: `playbooks/` hold authored procedures
 - `C3` thin adapters only: adapters point back to source docs and do not redefine workflow prose
-- `C4` universal context payload: overview, relevant rules, relevant playbooks, verification expectations
+- `C4` universal context payload: overview, relevant rules, relevant playbooks, relevant workflows and checklists, verification expectations
 - `C5` support-claim rule: no first-class support without an explicit tier and discovery mechanism
 - `C6` workaround rule: one-step bootstrap only, never a second source of truth
 - `C7` source-first update rule: change authoritative docs first, then routing and adapters
@@ -66,6 +66,7 @@ Routing and reference docs may summarize this RFC. They must not define policy t
 ### 2. Portable core
 These directories are the reusable, tool-agnostic core:
 
+- `AGENTS.md`
 - `rules/`
 - `playbooks/`
 - `workflows/`
@@ -102,6 +103,7 @@ Every supported loading path must expose the same minimum context payload on fir
 - project overview from `AGENTS.md`
 - relevant files under `rules/`
 - available `playbooks/`
+- relevant `workflows/` and `checklists/`
 - verification expectations
 
 Adapters may change the delivery format. They must not change the payload.
@@ -157,8 +159,8 @@ The repo uses a two-tier routing model:
   - `playbooks/review.md`
   - `playbooks/security-check.md`
   - `playbooks/migration-check.md`
-  - `playbooks/senior-agentic-engineer-review.md`
 - Implementation helpers:
+  - `playbooks/senior-agentic-engineer-review.md`
   - `playbooks/tdd-loop.md`
   - `playbooks/test.md`
   - `playbooks/dependency-audit.md`
@@ -185,7 +187,7 @@ Learning docs must not:
 - describe unmerged branch-local work as shipped history
 
 ### 12. Agentic review lens
-“Senior Agentic Engineer” becomes an opt-in review playbook for machine-checkable execution quality. It does not become the default root persona.
+“Senior Agentic Engineer” becomes an opt-in implementation helper for machine-checkable execution quality. It does not become the default root persona.
 
 ### 13. Future adapter expansion
 The follow-up expansion order is:

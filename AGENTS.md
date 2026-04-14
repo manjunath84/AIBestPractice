@@ -75,9 +75,9 @@ ALWAYS read the relevant rule file before editing that domain:
 - `playbooks/review.md`
 - `playbooks/security-check.md`
 - `playbooks/migration-check.md`
-- `playbooks/senior-agentic-engineer-review.md`
 
 ## Implementation Helpers
+- `playbooks/senior-agentic-engineer-review.md`
 - `playbooks/tdd-loop.md`
 - `playbooks/test.md`
 - `playbooks/dependency-audit.md`

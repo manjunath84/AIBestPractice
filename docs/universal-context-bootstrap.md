@@ -22,6 +22,7 @@ Every supported loading path must expose the same basics on first use:
 - project overview from `AGENTS.md`
 - relevant files under `rules/`
 - available `playbooks/`
+- relevant `workflows/` and `checklists/`
 - verification expectations before work is declared done
 
 The delivery format may change by tool. The payload must not.

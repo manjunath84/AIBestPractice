@@ -9,8 +9,5 @@ allowed-tools: Read, Glob, Grep, Bash
 This file only carries Claude slash-command metadata.
 
 Use `@playbooks/review.md` as the canonical procedure.
-
-## Claude Adapter Notes
-- Read `@AGENTS.md` first.
-- Pull in `@rules/security.md` before reporting findings.
-- Keep the output findings-first and cite files or line numbers whenever possible.
+Read `@AGENTS.md` first.
+Pull in `@rules/security.md` before reviewing.

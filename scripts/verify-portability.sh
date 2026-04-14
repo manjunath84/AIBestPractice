@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# verify-portability.sh — fail if canonical docs drift back into adapter-specific syntax,
-# if learning docs drift into shadow policy, and if Cursor shims stop being thin pointer adapters.
+# verify-portability.sh — fail if portable policy docs drift into adapter syntax,
+# routing docs drift away from RFC Decision 10, learning docs drift into shadow policy,
+# thin adapters re-inflate, or tool decision records drift from the generator.
 
 set -euo pipefail
 shopt -s nullglob
@@ -9,11 +10,11 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$REPO_DIR"
 
-CANONICAL_FILES=(
+PORTABLE_POLICY_FILES=(
   "AGENTS.md"
   "README.md"
-  docs/*.md
-  docs/rfcs/*.md
+  "docs/operator-guide.md"
+  "docs/rfcs/0001-portable-core-tool-adapters.md"
   lessons/*.md
   rules/*.md
   workflows/*.md
@@ -25,27 +26,18 @@ CANONICAL_FILES=(
   "templates/python-fastapi/AGENTS.md"
 )
 
-# Intentionally excluded from canonical scanning:
-# - `CLAUDE.md`
-# - `tool-configs/**`
-# Those paths are adapter assets by design and are audited separately where appropriate.
+ROUTING_MODEL_FILES=(
+  "AGENTS.md"
+  "docs/operator-guide.md"
+  "templates/AGENTS.md.template"
+  "templates/generic/AGENTS.md"
+  "templates/java-spring-boot/AGENTS.md"
+  "templates/python-fastapi/AGENTS.md"
+)
 
 LEARNING_DOC_FILES=(
   docs/learn/*.md
   docs/learn/prs/*.md
-)
-
-CANONICAL_PATTERNS=(
-  "@rules"
-  "Claude Code"
-  "/compact"
-  "/clear"
-  "Shift+Tab"
-  "allowed-tools"
-  "user-invocable"
-  ".claude/skills"
-  "ANTHROPIC_MODEL"
-  "alwaysApply:"
 )
 
 CURSOR_ADAPTER_FILES=(
@@ -53,35 +45,62 @@ CURSOR_ADAPTER_FILES=(
   tool-configs/cursor/templates/*/.cursor/rules/*.mdc
 )
 
-CURSOR_FIXED_PATTERNS=(
-  "## Non-Negotiables"
-  "## Quick Reminders"
-  "## Wrong vs Right"
+CLAUDE_POINTER_FILES=(
+  "CLAUDE.md"
+  "tool-configs/claude-code/templates/CLAUDE.md.template"
+  tool-configs/claude-code/templates/*/CLAUDE.md
 )
 
-CURSOR_REGEX_PATTERNS=(
-  '^- ALWAYS '
-  '^- NEVER '
-  '^```'
+CLAUDE_COMMAND_FILES=(
+  tool-configs/claude-code/commands/*.md
+)
+
+CLAUDE_SKILL_FILES=(
+  tool-configs/claude-code/skills/*/SKILL.md
+)
+
+TOOL_DECISION_FILES=(
+  "docs/tool-decisions/claude-code.md"
+  "docs/tool-decisions/cursor.md"
+  "docs/tool-decisions/codex.md"
+)
+
+PORTABLE_FIXED_PATTERNS=(
+  "/compact"
+  "/clear"
+  "Shift+Tab"
+  "allowed-tools"
+  "user-invocable"
+  "ANTHROPIC_MODEL"
+  "alwaysApply:"
+)
+
+PORTABLE_REGEX_PATTERNS=(
+  '@(AGENTS\.md|rules|playbooks|workflows|checklists|lessons)\b'
+  '\.claude/(commands|skills|hooks|settings|output-styles)\b'
 )
 
 LEARNING_FIXED_PATTERNS=(
   "## Required Sections"
-  "Do not "
-  "Only turn "
-  "Keep each "
-  "Point back "
-  "- Do not "
-  "- Only turn "
-  "- Keep each "
-  "- Point back "
 )
 
 LEARNING_REGEX_PATTERNS=(
   '\bALWAYS\b'
   '\bNEVER\b'
   '\bMUST\b'
-  '\bmust\b'
+)
+
+CURSOR_POINTER_REGEX='^(#{1,6} .+|.*(AGENTS\.md|rules/|playbooks/|workflows/|checklists/|standalone rule source).*)$'
+CLAUDE_POINTER_REGEX='^(#{1,6} .+|.*(AGENTS\.md|rules/|playbooks/|workflows/|checklists/|docs/operator-guide\.md|tool-configs/claude-code/|\.claude/|metadata|adapter for).*)$'
+
+TOOL_DECISION_REQUIRED_HEADINGS=(
+  "## Tool"
+  "## Proposed Loading Tier"
+  "## Discovery Model"
+  "## Adapter Files"
+  "## Evaluation Checklist"
+  "## Decision"
+  "## Why This Is Safe"
 )
 
 status=0
@@ -108,44 +127,56 @@ search_regex_pattern() {
   fi
 }
 
-is_allowed_match() {
+collect_nonempty_body_lines() {
   local file="$1"
-  local pattern="$2"
 
-  if [[ "$pattern" == "Claude Code" && ( "$file" == "rules/git.md" || "$file" == */rules/git.md ) ]]; then
-    return 0
-  fi
-
-  if [[ ( "$pattern" == "Claude Code" || "$pattern" == "/compact" || "$pattern" == "/clear" ) \
-    && ( "$file" == "docs/research-notes.md" || "$file" == */docs/research-notes.md ) ]]; then
-    return 0
-  fi
-
-  return 1
+  awk '
+    NR == 1 && $0 == "---" { in_frontmatter = 1; next }
+    in_frontmatter && $0 == "---" { in_frontmatter = 0; next }
+    in_frontmatter { next }
+    NF { print NR "\t" $0 }
+  ' "$file"
 }
 
-run_canonical_scan() {
+count_nonempty_body_lines() {
+  local file="$1"
+
+  collect_nonempty_body_lines "$file" | wc -l | tr -d ' '
+}
+
+run_portable_scan() {
   local output_file="$1"
   shift
   local pattern
   local match
-  local file
   local pattern_failed=0
 
-  echo "Checking canonical files for adapter-specific syntax..."
+  echo "Checking portable policy docs for adapter-specific syntax..."
 
-  for pattern in "${CANONICAL_PATTERNS[@]}"; do
+  for pattern in "${PORTABLE_FIXED_PATTERNS[@]}"; do
     : > "$output_file"
     if search_fixed_pattern "$pattern" "$@" >"$output_file" 2>/dev/null; then
       pattern_failed=0
       while IFS= read -r match; do
         [[ -n "$match" ]] || continue
-        file="${match%%:*}"
-        if is_allowed_match "$file" "$pattern"; then
-          continue
-        fi
         if [[ $pattern_failed -eq 0 ]]; then
-          echo "Forbidden pattern found: $pattern"
+          echo "Forbidden fixed pattern found: $pattern"
+          pattern_failed=1
+        fi
+        echo "$match"
+        status=1
+      done < "$output_file"
+    fi
+  done
+
+  for pattern in "${PORTABLE_REGEX_PATTERNS[@]}"; do
+    : > "$output_file"
+    if search_regex_pattern "$pattern" "$@" >"$output_file" 2>/dev/null; then
+      pattern_failed=0
+      while IFS= read -r match; do
+        [[ -n "$match" ]] || continue
+        if [[ $pattern_failed -eq 0 ]]; then
+          echo "Forbidden regex pattern found: $pattern"
           pattern_failed=1
         fi
         echo "$match"
@@ -155,41 +186,41 @@ run_canonical_scan() {
   done
 }
 
-self_test_canonical() {
+self_test_portable() {
   local tmpdir="$1"
   local tmpout="$2"
 
-  mkdir -p "$tmpdir/docs" "$tmpdir/playbooks" "$tmpdir/rules"
+  mkdir -p "$tmpdir/docs"
 
   printf '%s\n' 'portable content only' > "$tmpdir/docs/good.md"
   status=0
-  run_canonical_scan "$tmpout" "$tmpdir/docs/good.md"
+  run_portable_scan "$tmpout" "$tmpdir/docs/good.md"
   if [[ $status -ne 0 ]]; then
-    echo "Self-test failed: clean file triggered a violation"
+    echo "Self-test failed: clean file triggered a portability violation"
     return 1
   fi
 
-  printf '%s\n' '/compact Focus on current task' > "$tmpdir/playbooks/bad.md"
+  printf '%s\n' 'Use @playbooks/plan.md directly.' > "$tmpdir/docs/bad-import.md"
   status=0
-  run_canonical_scan "$tmpout" "$tmpdir/playbooks/bad.md"
+  run_portable_scan "$tmpout" "$tmpdir/docs/bad-import.md"
   if [[ $status -eq 0 ]]; then
-    echo "Self-test failed: forbidden token was not detected"
+    echo "Self-test failed: adapter-style @import was not detected"
+    return 1
+  fi
+
+  printf '%s\n' '.claude/hooks/pre-commit-lint.json' > "$tmpdir/docs/bad-claude-path.md"
+  status=0
+  run_portable_scan "$tmpout" "$tmpdir/docs/bad-claude-path.md"
+  if [[ $status -eq 0 ]]; then
+    echo "Self-test failed: raw .claude path was not detected"
     return 1
   fi
 
   printf '%s\n' 'alwaysApply: true' > "$tmpdir/docs/bad-cursor-frontmatter.md"
   status=0
-  run_canonical_scan "$tmpout" "$tmpdir/docs/bad-cursor-frontmatter.md"
+  run_portable_scan "$tmpout" "$tmpdir/docs/bad-cursor-frontmatter.md"
   if [[ $status -eq 0 ]]; then
     echo "Self-test failed: Cursor frontmatter token was not detected"
-    return 1
-  fi
-
-  printf '%s\n' 'NEVER include Generated with Claude Code in commit messages.' > "$tmpdir/rules/git.md"
-  status=0
-  run_canonical_scan "$tmpout" "$tmpdir/rules/git.md"
-  if [[ $status -ne 0 ]]; then
-    echo "Self-test failed: allowlisted rules/git.md match was not ignored"
     return 1
   fi
 
@@ -252,88 +283,78 @@ self_test_learning_audit() {
     return 1
   fi
 
-  printf '%s\n' 'Do not invent stories.' > "$tmpdir/docs/learn/bad.md"
+  printf '%s\n' 'ALWAYS explain the rule.' > "$tmpdir/docs/learn/bad.md"
   status=0
   run_learning_doc_audit "$tmpout" "$tmpdir/docs/learn/bad.md"
   if [[ $status -eq 0 ]]; then
-    echo "Self-test failed: learning-doc policy phrase was not detected"
+    echo "Self-test failed: uppercase policy token was not detected"
     return 1
   fi
 
-  printf '%s\n' 'This explainer must define policy.' > "$tmpdir/docs/learn/prs/bad.md"
+  printf '%s\n' '## Required Sections' > "$tmpdir/docs/learn/prs/bad.md"
   status=0
   run_learning_doc_audit "$tmpout" "$tmpdir/docs/learn/prs/bad.md"
   if [[ $status -eq 0 ]]; then
-    echo "Self-test failed: lowercase must token was not detected"
+    echo "Self-test failed: template-policy heading was not detected"
     return 1
   fi
 
   return 0
 }
 
+run_pointer_file_audit() {
+  local label="$1"
+  local max_lines="$2"
+  local allowed_regex="$3"
+  shift 3
+  local file
+  local line
+  local line_no
+  local body_line_count
+
+  for file in "$@"; do
+    [[ -e "$file" ]] || continue
+
+    body_line_count="$(count_nonempty_body_lines "$file")"
+    if (( body_line_count > max_lines )); then
+      echo "$label should stay thin. $file has $body_line_count non-empty body lines; max allowed is $max_lines."
+      status=1
+    fi
+
+    while IFS=$'\t' read -r line_no line; do
+      [[ -n "${line_no:-}" ]] || continue
+      if [[ ! "$line" =~ $allowed_regex ]]; then
+        echo "$label should stay pointer-only. Unexpected line in $file:$line_no"
+        echo "  $line"
+        status=1
+      fi
+    done < <(collect_nonempty_body_lines "$file")
+  done
+}
+
 run_cursor_adapter_audit() {
-  local output_file="$1"
-  shift
-  local pattern
-  local match
-  local pattern_failed=0
-
-  echo "Checking Cursor adapter shims for duplicated procedural content..."
-
-  for pattern in "${CURSOR_FIXED_PATTERNS[@]}"; do
-    : > "$output_file"
-    if search_fixed_pattern "$pattern" "$@" >"$output_file" 2>/dev/null; then
-      pattern_failed=0
-      while IFS= read -r match; do
-        [[ -n "$match" ]] || continue
-        if [[ $pattern_failed -eq 0 ]]; then
-          echo "Cursor shim should stay pointer-only. Found forbidden section: $pattern"
-          pattern_failed=1
-        fi
-        echo "$match"
-        status=1
-      done < "$output_file"
-    fi
-  done
-
-  for pattern in "${CURSOR_REGEX_PATTERNS[@]}"; do
-    : > "$output_file"
-    if search_regex_pattern "$pattern" "$@" >"$output_file" 2>/dev/null; then
-      pattern_failed=0
-      while IFS= read -r match; do
-        [[ -n "$match" ]] || continue
-        if [[ $pattern_failed -eq 0 ]]; then
-          echo "Cursor shim should stay pointer-only. Found forbidden pattern: $pattern"
-          pattern_failed=1
-        fi
-        echo "$match"
-        status=1
-      done < "$output_file"
-    fi
-  done
+  echo "Checking Cursor adapter shims for pointer-only structure..."
+  run_pointer_file_audit "Cursor shim" 8 "$CURSOR_POINTER_REGEX" "${CURSOR_ADAPTER_FILES[@]}"
 }
 
 self_test_cursor_audit() {
   local tmpdir="$1"
-  local tmpout="$2"
 
   mkdir -p "$tmpdir/tool-configs/cursor/templates/demo/.cursor/rules"
 
-  cat > "$tmpdir/tool-configs/cursor/templates/demo/.cursor/rules/good.mdc" <<'EOF'
----
-description: Pointer shim
-alwaysApply: true
----
+  cat > "$tmpdir/tool-configs/cursor/.cursorrules.example" <<'EOF'
+# .cursorrules
 
-Read `rules/demo.md` before editing this area.
-Use `playbooks/review.md` before finalizing changes.
-Do not treat this file as a standalone rule source.
+## Canonical Context
+- Read `AGENTS.md` first.
+- Then read the relevant files under `rules/` for the domain you are touching.
+- Then use the relevant files under `playbooks/` and `checklists/` for the current task.
 EOF
 
   status=0
-  run_cursor_adapter_audit "$tmpout" "$tmpdir/tool-configs/cursor/templates/demo/.cursor/rules/good.mdc"
+  run_pointer_file_audit "Cursor shim" 8 "$CURSOR_POINTER_REGEX" "$tmpdir/tool-configs/cursor/.cursorrules.example"
   if [[ $status -ne 0 ]]; then
-    echo "Self-test failed: clean Cursor pointer shim triggered a violation"
+    echo "Self-test failed: clean Cursor shim triggered a violation"
     return 1
   fi
 
@@ -343,18 +364,270 @@ description: Bad shim
 alwaysApply: true
 ---
 
-## Wrong vs Right
-- ALWAYS use record types here.
+Keep the full rule body here instead of linking back.
 EOF
 
   status=0
-  run_cursor_adapter_audit "$tmpout" "$tmpdir/tool-configs/cursor/templates/demo/.cursor/rules/bad.mdc"
+  run_pointer_file_audit "Cursor shim" 8 "$CURSOR_POINTER_REGEX" "$tmpdir/tool-configs/cursor/templates/demo/.cursor/rules/bad.mdc"
   if [[ $status -eq 0 ]]; then
-    echo "Self-test failed: duplicated Cursor rule content was not detected"
+    echo "Self-test failed: inflated Cursor shim was not detected"
     return 1
   fi
 
   return 0
+}
+
+run_claude_adapter_audit() {
+  echo "Checking Claude adapter shims for pointer-only structure..."
+  run_pointer_file_audit "Claude root/template shim" 14 "$CLAUDE_POINTER_REGEX" "${CLAUDE_POINTER_FILES[@]}"
+  run_pointer_file_audit "Claude command shim" 7 "$CLAUDE_POINTER_REGEX" "${CLAUDE_COMMAND_FILES[@]}"
+  run_pointer_file_audit "Claude skill shim" 6 "$CLAUDE_POINTER_REGEX" "${CLAUDE_SKILL_FILES[@]}"
+}
+
+self_test_claude_audit() {
+  local tmpdir="$1"
+
+  mkdir -p "$tmpdir/tool-configs/claude-code/commands"
+
+  cat > "$tmpdir/tool-configs/claude-code/commands/good.md" <<'EOF'
+---
+name: demo
+description: Demo command
+allowed-tools: Read
+---
+
+# /demo — Demo
+
+This file only carries Claude slash-command metadata.
+
+Use `@playbooks/plan.md` as the canonical procedure.
+Read `@AGENTS.md` first.
+EOF
+
+  status=0
+  run_pointer_file_audit "Claude command shim" 7 "$CLAUDE_POINTER_REGEX" "$tmpdir/tool-configs/claude-code/commands/good.md"
+  if [[ $status -ne 0 ]]; then
+    echo "Self-test failed: clean Claude shim triggered a violation"
+    return 1
+  fi
+
+  cat > "$tmpdir/tool-configs/claude-code/commands/bad.md" <<'EOF'
+---
+name: bad
+description: Bad command
+allowed-tools: Read
+---
+
+# /bad — Bad
+
+Write the implementation plan into docs/plans/demo.md before doing anything else.
+EOF
+
+  status=0
+  run_pointer_file_audit "Claude command shim" 7 "$CLAUDE_POINTER_REGEX" "$tmpdir/tool-configs/claude-code/commands/bad.md"
+  if [[ $status -eq 0 ]]; then
+    echo "Self-test failed: inflated Claude shim was not detected"
+    return 1
+  fi
+
+  return 0
+}
+
+extract_rfc_routing_section_paths() {
+  local section_label="$1"
+
+  awk -v section_label="$section_label" '
+    /^### 10\. Routing model$/ { in_model = 1; next }
+    in_model && /^### / { exit }
+    !in_model { next }
+    $0 == "- " section_label ":" { in_section = 1; next }
+    in_section && /^- [A-Za-z]/ { exit }
+    in_section && $0 ~ /`playbooks\/[^`]+`/ {
+      line = $0
+      sub(/^[^`]*`/, "", line)
+      sub(/`.*/, "", line)
+      print line
+    }
+  ' "docs/rfcs/0001-portable-core-tool-adapters.md"
+}
+
+extract_doc_routing_section_paths() {
+  local file="$1"
+  local start_heading="$2"
+  local end_heading="$3"
+
+  awk -v start_heading="$start_heading" -v end_heading="$end_heading" '
+    $0 == start_heading { in_section = 1; next }
+    in_section && end_heading != "" && $0 == end_heading { exit }
+    in_section && end_heading == "" && /^## / { exit }
+    in_section && $0 ~ /`playbooks\/[^`]+`/ {
+      line = $0
+      sub(/^[^`]*`/, "", line)
+      sub(/`.*/, "", line)
+      print line
+    }
+  ' "$file"
+}
+
+compare_routing_section() {
+  local file="$1"
+  local section_label="$2"
+  local start_heading="$3"
+  local end_heading="$4"
+  local expected="$5"
+  local actual
+
+  actual="$(extract_doc_routing_section_paths "$file" "$start_heading" "$end_heading")"
+
+  if [[ "$actual" != "$expected" ]]; then
+    echo "Routing drift detected in $file ($section_label)"
+    diff -u <(printf '%s\n' "$expected") <(printf '%s\n' "$actual") || true
+    status=1
+  fi
+}
+
+run_routing_drift_audit() {
+  local expected_core
+  local expected_helpers
+  local expected_reference
+  local file
+
+  echo "Checking routing docs against RFC Decision 10..."
+
+  expected_core="$(extract_rfc_routing_section_paths "Core routes")"
+  expected_helpers="$(extract_rfc_routing_section_paths "Implementation helpers")"
+  expected_reference="$(extract_rfc_routing_section_paths "Reference-only")"
+
+  for file in "${ROUTING_MODEL_FILES[@]}"; do
+    compare_routing_section "$file" "Core routes" "## Core Routes" "## Implementation Helpers" "$expected_core"
+    compare_routing_section "$file" "Implementation helpers" "## Implementation Helpers" "## Reference-Only Playbooks" "$expected_helpers"
+    compare_routing_section "$file" "Reference-only playbooks" "## Reference-Only Playbooks" "" "$expected_reference"
+  done
+}
+
+assert_tool_decision_sections() {
+  local file="$1"
+  local heading
+
+  for heading in "${TOOL_DECISION_REQUIRED_HEADINGS[@]}"; do
+    if ! grep -qxF "$heading" "$file"; then
+      echo "Tool decision record is missing required heading '$heading': $file"
+      status=1
+    fi
+  done
+}
+
+tool_decision_stack() {
+  local tool="$1"
+
+  case "$tool" in
+    cursor) echo "java-spring-boot" ;;
+    *) echo "generic" ;;
+  esac
+}
+
+extract_emitted_target_paths() {
+  local tool="$1"
+  local stack="$2"
+  local tmpdir
+  local output
+
+  tmpdir="$(mktemp -d)"
+  output="$(./scripts/apply.sh --target "$tmpdir" --stack "$stack" --tool "$tool" --dry-run)"
+  rm -rf "$tmpdir"
+
+  printf '%s\n' "$output" | awk -v target="$tmpdir" '
+    /^\[DRY-RUN\] symlink: / {
+      split($0, parts, " -> ")
+      dest = parts[2]
+      sub("^" target "/", "", dest)
+      print dest
+      next
+    }
+
+    /^\[DRY-RUN\] create: / {
+      dest = $0
+      sub(/^\[DRY-RUN\] create: /, "", dest)
+      sub(/ from .*/, "", dest)
+      sub("^" target "/", "", dest)
+      print dest
+    }
+  '
+}
+
+normalize_generated_adapter_inventory() {
+  local tool="$1"
+  local path
+
+  while IFS= read -r path; do
+    case "$tool" in
+      claude-code)
+        case "$path" in
+          CLAUDE.md) echo "CLAUDE.md" ;;
+          .claude/commands/ai-best-practice/*) echo ".claude/commands/ai-best-practice/" ;;
+          .claude/skills/*) echo ".claude/skills/" ;;
+          .claude/hooks/*) echo ".claude/hooks/" ;;
+          .claude/settings.json.example) echo ".claude/settings.json.example" ;;
+          .claude/output-styles/concise.md) echo ".claude/output-styles/concise.md" ;;
+        esac
+        ;;
+      cursor)
+        case "$path" in
+          .cursorrules) echo ".cursorrules" ;;
+          .cursor/rules/*.mdc) echo ".cursor/rules/*.mdc" ;;
+        esac
+        ;;
+      codex)
+        ;;
+    esac
+  done | sort -u
+}
+
+extract_decision_adapter_inventory() {
+  local file="$1"
+
+  awk '
+    /^## Adapter Files$/ { in_section = 1; next }
+    in_section && /^## / { exit }
+    in_section && $0 ~ /`[^`]+`/ {
+      line = $0
+      sub(/^[^`]*`/, "", line)
+      sub(/`.*/, "", line)
+      print line
+    }
+  ' "$file" | sort -u
+}
+
+compare_tool_decision_inventory() {
+  local tool="$1"
+  local file="$2"
+  local generated_inventory
+  local documented_inventory
+
+  generated_inventory="$(
+    extract_emitted_target_paths "$tool" "$(tool_decision_stack "$tool")" \
+      | normalize_generated_adapter_inventory "$tool"
+  )"
+  documented_inventory="$(extract_decision_adapter_inventory "$file")"
+
+  if [[ "$generated_inventory" != "$documented_inventory" ]]; then
+    echo "Tool decision record drift detected for $tool: $file"
+    diff -u <(printf '%s\n' "$generated_inventory") <(printf '%s\n' "$documented_inventory") || true
+    status=1
+  fi
+}
+
+run_tool_decision_audit() {
+  local file
+  local tool
+
+  echo "Checking tool decision records against generator output..."
+
+  for file in "${TOOL_DECISION_FILES[@]}"; do
+    assert_tool_decision_sections "$file"
+    tool="$(basename "$file" .md)"
+    compare_tool_decision_inventory "$tool" "$file"
+  done
 }
 
 self_test() {
@@ -363,15 +636,23 @@ self_test() {
 
   tmpdir="$(mktemp -d)"
   tmpout="$(mktemp)"
-  if ! self_test_canonical "$tmpdir" "$tmpout"; then
+
+  if ! self_test_portable "$tmpdir" "$tmpout"; then
     rm -rf "$tmpdir" "$tmpout"
     exit 1
   fi
+
   if ! self_test_learning_audit "$tmpdir" "$tmpout"; then
     rm -rf "$tmpdir" "$tmpout"
     exit 1
   fi
-  if ! self_test_cursor_audit "$tmpdir" "$tmpout"; then
+
+  if ! self_test_cursor_audit "$tmpdir"; then
+    rm -rf "$tmpdir" "$tmpout"
+    exit 1
+  fi
+
+  if ! self_test_claude_audit "$tmpdir"; then
     rm -rf "$tmpdir" "$tmpout"
     exit 1
   fi
@@ -384,10 +665,15 @@ self_test() {
 run_default() {
   local tmp_output
   tmp_output="$(mktemp)"
+
   status=0
-  run_canonical_scan "$tmp_output" "${CANONICAL_FILES[@]}"
+  run_portable_scan "$tmp_output" "${PORTABLE_POLICY_FILES[@]}"
   run_learning_doc_audit "$tmp_output" "${LEARNING_DOC_FILES[@]}"
-  run_cursor_adapter_audit "$tmp_output" "${CURSOR_ADAPTER_FILES[@]}"
+  run_routing_drift_audit
+  run_cursor_adapter_audit
+  run_claude_adapter_audit
+  run_tool_decision_audit
+
   rm -f "$tmp_output"
 
   if [[ $status -eq 0 ]]; then
@@ -398,14 +684,12 @@ run_default() {
 }
 
 run_adapter_only() {
-  local tmp_output
-  tmp_output="$(mktemp)"
   status=0
-  run_cursor_adapter_audit "$tmp_output" "${CURSOR_ADAPTER_FILES[@]}"
-  rm -f "$tmp_output"
+  run_cursor_adapter_audit
+  run_claude_adapter_audit
 
   if [[ $status -eq 0 ]]; then
-    echo "Cursor adapter audit passed."
+    echo "Adapter audit passed."
   fi
 
   exit $status

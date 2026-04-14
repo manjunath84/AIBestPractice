@@ -10,7 +10,4 @@ user-invocable: true
 This file only carries Claude skill activation metadata.
 
 Use `@playbooks/migration-check.md` as the canonical procedure.
-
-## Claude Adapter Notes
-- Read `@AGENTS.md` first.
-- Use the skill metadata here only to decide when the playbook should be loaded.
+Read `@AGENTS.md` first.

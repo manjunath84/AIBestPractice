@@ -42,24 +42,7 @@ cd ~/AIBestPractice
 
 `apply.sh` emits the portable core at the target root: `AGENTS.md`, `rules/`, `playbooks/`, `checklists/`, and `workflows/`. If those managed paths already contain different local files, the script preserves the existing files, reports the conflicts, and exits non-zero instead of overwriting them.
 
-## Routing Model
-
-Core routes:
-- `playbooks/plan.md`
-- `playbooks/apply-rules.md`
-- `playbooks/review.md`
-- `playbooks/security-check.md`
-- `playbooks/migration-check.md`
-- `playbooks/senior-agentic-engineer-review.md`
-
-Implementation helpers:
-- `playbooks/tdd-loop.md`
-- `playbooks/test.md`
-- `playbooks/dependency-audit.md`
-
-Reference-only playbooks:
-- `playbooks/refactor.md`
-- `playbooks/document.md`
+Task routing lives in `AGENTS.md` and `docs/operator-guide.md`. Keep the authoritative route list aligned with the RFC instead of copying it into summary docs.
 
 ## Reference Docs
 

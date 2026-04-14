@@ -1,9 +1,8 @@
 # .cursorrules
 
-Cursor adapter for a project that uses AIBestPractice.
-
 ## Canonical Context
 - Read `AGENTS.md` first.
 - Then read the relevant files under `rules/` for the domain you are touching.
 - Then use the relevant files under `playbooks/` for planning, implementation, testing, and review.
-- Keep this file thin. Shared guidance belongs in `AGENTS.md`, `rules/`, and `playbooks/`.
+- Pull in relevant `workflows/` and `checklists/` when the task needs end-to-end guidance or verification gates.
+- Keep this file thin. Shared guidance belongs in `AGENTS.md`, `rules/`, `playbooks/`, `workflows/`, and `checklists/`.

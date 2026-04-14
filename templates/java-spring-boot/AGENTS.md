@@ -63,11 +63,11 @@ src/
 - `playbooks/plan.md`
 - `playbooks/apply-rules.md`
 - `playbooks/review.md`
-- `playbooks/migration-check.md`
 - `playbooks/security-check.md`
-- `playbooks/senior-agentic-engineer-review.md`
+- `playbooks/migration-check.md`
 
 ## Implementation Helpers
+- `playbooks/senior-agentic-engineer-review.md`
 - `playbooks/tdd-loop.md`
 - `playbooks/test.md`
 - `playbooks/dependency-audit.md`

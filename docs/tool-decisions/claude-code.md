@@ -12,12 +12,15 @@ Thin adapter shim
 ## Discovery Model
 Claude Code reads a root `CLAUDE.md` file and can also consume `.claude/` command, skill, and hook assets when they are emitted into the target repo.
 
+`scripts/apply.sh` defaults to `--tool claude-code`, so this adapter path is also the repo's default generated tool output.
+
 ## Adapter Files
 - `CLAUDE.md`
 - `.claude/commands/ai-best-practice/`
 - `.claude/skills/`
 - `.claude/hooks/`
 - `.claude/settings.json.example`
+- `.claude/output-styles/concise.md`
 
 ## Evaluation Checklist
 - How does the tool discover repo instructions?
