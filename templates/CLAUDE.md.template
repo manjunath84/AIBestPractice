@@ -1,0 +1,90 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+---
+
+## WHAT — What this project is
+
+**[PROJECT_NAME]** is a [brief one-sentence description of what this system does].
+
+**Stack:**
+- Language: [Java 21 / Python 3.11+]
+- Framework: [Spring Boot 3.x / FastAPI 0.x]
+- Database: [PostgreSQL 16]
+- Build tool: [Maven/Gradle/pip/uv]
+- Test framework: [JUnit 5 + Testcontainers / pytest + testcontainers-python]
+
+**Structure:**
+```
+src/
+├── main/[java/python]/[package]/
+│   ├── controller/    # HTTP layer — request/response only
+│   ├── service/       # Business logic
+│   ├── repository/    # Data access
+│   └── domain/        # Domain models, value objects
+└── test/              # Mirrors main structure
+```
+
+---
+
+## WHY — Why this project exists
+
+[One paragraph explaining the business problem this solves and what it enables.]
+
+---
+
+## HOW — How to work on this project
+
+### Build and run
+```bash
+# [INSERT EXACT COMMAND TO BUILD]
+# [INSERT EXACT COMMAND TO RUN LOCALLY]
+# App starts at: [URL]
+```
+
+### Run tests
+```bash
+# All tests (unit + integration)
+[INSERT COMMAND]
+
+# Unit tests only (fast, no Docker required)
+[INSERT COMMAND]
+
+# Single test class
+[INSERT COMMAND]
+```
+
+### Required environment variables
+```
+[VAR_NAME]=   # [What it's for]
+[VAR_NAME]=   # [What it's for]
+```
+Copy `.env.example` to `.env` and fill in values.
+
+---
+
+## Rules
+
+ALWAYS read the relevant rule file before editing that domain.
+Rules are imported from AIBestPractice. See @rules/general.md for the full list.
+
+| Domain | Rule |
+|--------|------|
+| General | @rules/general.md |
+| [Java/Python] | @rules/[java/python].md |
+| [Spring Boot/FastAPI] | @rules/[spring-boot/fastapi].md |
+| Security | @rules/security.md |
+| Unit tests | @rules/testing-unit.md |
+| Integration tests | @rules/testing-integration.md |
+| Database | @rules/database.md |
+| API design | @rules/api-design.md |
+| Git | @rules/git.md |
+
+---
+
+## Project-specific conventions
+
+[Add any conventions that are specific to THIS project and not covered by the rules above.]
+[Example: "This project uses Outbox pattern for event publishing — see docs/adr/004-outbox-pattern.md"]
+[Delete this section if you have nothing project-specific to add.]

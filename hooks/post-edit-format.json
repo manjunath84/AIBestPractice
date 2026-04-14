@@ -1,0 +1,18 @@
+{
+  "_doc": "Post-edit hook: reminds to format after file edits. Add to .claude/settings.json hooks section.",
+  "_usage": "Merge the 'hooks' section below into your .claude/settings.json",
+
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'FILE=\"$CLAUDE_TOOL_INPUT_FILE_PATH\"; if [[ \"$FILE\" == *.java ]]; then echo \"Reminder: run ./mvnw spotless:apply or google-java-format on $FILE\"; elif [[ \"$FILE\" == *.py ]]; then echo \"Reminder: run ruff format $FILE && ruff check --fix $FILE\"; fi'"
+          }
+        ]
+      }
+    ]
+  }
+}

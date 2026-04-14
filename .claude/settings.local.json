@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:x.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:api.github.com)",
+      "WebFetch(domain:virtuslab.com)",
+      "WebFetch(domain:www.humanlayer.dev)",
+      "WebFetch(domain:cursor.com)",
+      "WebFetch(domain:www.anthropic.com)",
+      "Bash(chmod +x /Users/manjunathans/projects/AIBestPractice/scripts/*.sh)",
+      "Bash(ls -la scripts/*.sh)",
+      "Bash(awk '{print $1, $9}')",
+      "Bash(mkdir -p /tmp/test-project)",
+      "Bash(./scripts/apply.sh --target /tmp/test-project --stack java-spring-boot --dry-run)",
+      "Bash(./scripts/apply.sh --target /tmp/test-project --stack java-spring-boot)",
+      "Read(//private/tmp/test-project/**)",
+      "Bash(mkdir -p /tmp/aibp-test)",
+      "Bash(/Users/manjunathans/projects/AIBestPractice/scripts/apply.sh --target /tmp/aibp-test --stack java-spring-boot --dry-run)",
+      "Bash(git add:*)",
+      "Bash(git commit -m ':*)"
+    ]
+  }
+}

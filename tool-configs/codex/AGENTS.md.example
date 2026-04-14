@@ -1,0 +1,58 @@
+# AGENTS.md — Codex / OpenAI Agent context file
+# Copy to your project root as AGENTS.md
+
+## Project Context
+[PROJECT_NAME]: [Brief description]
+Stack: [Java 21 / Python 3.11+] | [Spring Boot / FastAPI] | [PostgreSQL]
+
+## Build and Test Commands
+```bash
+# Build: [INSERT]
+# Run: [INSERT]
+# Test (all): [INSERT]
+# Test (unit only): [INSERT]
+```
+
+## Layer Architecture
+```
+[HTTP Layer] → [Service Layer] → [Repository Layer] → [Database]
+```
+- HTTP layer: request parsing, response mapping only. ZERO business logic.
+- Service layer: business rules, orchestration, validation.
+- Repository layer: data access only. ZERO business logic.
+
+## Critical Rules (ALWAYS enforce)
+
+### Universal
+- ALWAYS search codebase before creating new utilities.
+- ALWAYS use ALWAYS/NEVER language in rules — never "prefer" or "try to".
+- ALWAYS validate at service/API boundaries. NEVER trust raw user input.
+- NEVER hardcode environment-specific values (URLs, credentials, ports).
+
+### Java 21+
+- ALWAYS use `record` for data carriers.
+- ALWAYS use `Optional.orElseThrow(X::new)`. NEVER `Optional.get()`.
+- ALWAYS constructor injection. NEVER `@Autowired` on fields.
+- ALWAYS `@Valid` on `@RequestBody`. Without it, Bean Validation is silent.
+
+### Python 3.11+
+- ALWAYS type-annotate all parameters and return types.
+- ALWAYS use Pydantic models at API boundaries. NEVER plain dicts.
+- NEVER bare `except:`. ALWAYS `except SpecificError as e:`.
+- NEVER `print()` for diagnostics. ALWAYS `logging`.
+
+### Testing
+- Unit tests: mock ALL external dependencies. Use real logic for the class under test.
+- Integration tests: NEVER mock. ALWAYS use Testcontainers (real PostgreSQL).
+- ALWAYS write a failing test first (TDD: Red → Green → Refactor).
+
+### Security
+- NEVER hardcode secrets. Read from environment variables.
+- NEVER concatenate SQL strings. ALWAYS use parameterized queries.
+- NEVER expose stack traces in API responses.
+
+## Detailed Rules Reference
+Full rules are in the `rules/` directory. ALWAYS read before editing that domain:
+- rules/general.md, rules/java.md, rules/python.md
+- rules/testing-unit.md, rules/testing-integration.md
+- rules/security.md, rules/api-design.md, rules/database.md

@@ -1,0 +1,34 @@
+---
+description: Python 3.11+ coding rules
+alwaysApply: true
+---
+
+# Python 3.11+ Rules
+
+- ALWAYS annotate every function parameter and return type. Run `mypy --strict` in CI.
+- ALWAYS use `X | Y` union syntax. NEVER use `Optional[X]` or `Union[X, Y]`.
+- ALWAYS use `list[T]`, `dict[K, V]` (lowercase). NEVER import from `typing` for builtins.
+- ALWAYS use `pathlib.Path` for file system operations. NEVER use `os.path`.
+- ALWAYS use `match` for structural dispatch. NEVER use `isinstance` chains.
+- NEVER use `Any` without a comment explaining why.
+- NEVER use `eval()` or `exec()` on user-supplied input.
+- ALWAYS use `raise X from e` when wrapping exceptions.
+- ALWAYS use the `logging` module. NEVER use `print()` for diagnostics.
+- ALWAYS use lazy log formatting: `log.info("msg %s", var)`. NEVER f-strings in log calls.
+
+## Wrong vs Right
+
+```python
+# WRONG
+def get_user(id) -> dict:
+    ...
+
+from typing import Optional, List
+def search(q: Optional[str], tags: List[str]) -> Optional[dict]: ...
+
+# RIGHT
+def get_user(user_id: int) -> User | None:
+    ...
+
+def search(q: str | None, tags: list[str]) -> dict | None: ...
+```

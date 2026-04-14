@@ -1,0 +1,79 @@
+# AGENTS.md
+
+Universal context file for Cursor, Codex, Gemini, and other AI coding agents.
+
+---
+
+## Project Overview
+
+**[PROJECT_NAME]**: [Brief description of what this system does.]
+
+**Tech Stack:** [Java 21 / Python 3.11+] | [Spring Boot / FastAPI] | [PostgreSQL] | [Docker]
+
+---
+
+## Core Principles (ALWAYS enforce)
+
+1. ALWAYS read the relevant rule file from `rules/` before editing a domain.
+2. ALWAYS search the existing codebase for a utility or pattern before creating a new one.
+3. ALWAYS run tests after every change and fix failures before committing.
+4. ALWAYS validate at service/API boundaries. NEVER trust unvalidated external input.
+5. NEVER return `null` from public methods — use `Optional` (Java) or `T | None` with explicit handling (Python).
+
+---
+
+## Architecture
+
+```
+[INSERT LAYER DIAGRAM]
+
+controller/ → service/ → repository/ → database
+                ↓
+            domain models
+```
+
+**Layer contracts:**
+- Controllers: HTTP mapping only. No business logic.
+- Services: Business rules, orchestration, domain validation.
+- Repositories: Data access only. No business logic.
+- Domain: Plain models, value objects. No framework dependencies.
+
+---
+
+## Build and Test Commands
+
+```bash
+# Build
+[INSERT]
+
+# Run locally
+[INSERT]
+
+# Run all tests
+[INSERT]
+
+# Run unit tests only
+[INSERT]
+```
+
+---
+
+## Rules Quick-Reference
+
+| Domain | File |
+|--------|------|
+| General | rules/general.md |
+| [Java/Python] | rules/[java/python].md |
+| [Spring Boot/FastAPI] | rules/[spring-boot/fastapi].md |
+| Security | rules/security.md |
+| Unit tests | rules/testing-unit.md |
+| Integration tests | rules/testing-integration.md |
+| Database | rules/database.md |
+| API design | rules/api-design.md |
+| Git | rules/git.md |
+
+---
+
+## Project-Specific Conventions
+
+[List anything specific to this project that overrides or extends the shared rules.]

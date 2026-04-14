@@ -1,0 +1,39 @@
+---
+description: Spring Boot 3.x rules
+alwaysApply: true
+---
+
+# Spring Boot Rules
+
+## Dependency Injection
+- ALWAYS use constructor injection with `final` fields. NEVER use `@Autowired` on fields.
+- Spring auto-injects single constructors — `@Autowired` annotation is not needed.
+
+## Validation
+- ALWAYS annotate DTOs with Bean Validation constraints (`@NotNull`, `@NotBlank`, `@Size`).
+- ALWAYS add `@Valid` to `@RequestBody` parameters. Without it, validation is silently skipped.
+- ALWAYS handle `MethodArgumentNotValidException` in a `@RestControllerAdvice`.
+
+## Configuration
+- ALWAYS use `@ConfigurationProperties` for groups of related config values.
+- ALWAYS use Spring profiles for environment-specific config (`application-dev.yml`, `application-prod.yml`).
+- NEVER put secrets in `application.yml`. Use `${ENV_VAR}` substitution.
+
+## Exception Handling
+- ALWAYS centralize exception handling in a single `@RestControllerAdvice` class.
+- NEVER scatter try/catch blocks across controllers.
+
+## Wrong vs Right
+
+```java
+// WRONG — field injection, no @Valid
+@Service public class OrderService { @Autowired private OrderRepo repo; }
+@PostMapping("/orders") public ResponseEntity<?> create(@RequestBody OrderRequest req) { ... }
+
+// RIGHT — constructor injection, @Valid
+@Service public class OrderService {
+    private final OrderRepo repo;
+    public OrderService(OrderRepo repo) { this.repo = repo; }
+}
+@PostMapping("/orders") public ResponseEntity<OrderResponse> create(@Valid @RequestBody OrderRequest req) { ... }
+```

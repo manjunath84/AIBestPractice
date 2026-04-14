@@ -1,0 +1,58 @@
+{
+  "_comment": "Copy to .claude/settings.json in your project. Remove this comment field.",
+  "_comment2": "NEVER commit settings.local.json (personal overrides) — add it to .gitignore.",
+
+  "permissions": {
+    "allow": [
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git checkout *)",
+      "Bash(git branch *)",
+      "Bash(./mvnw test*)",
+      "Bash(./mvnw verify*)",
+      "Bash(./mvnw spring-boot:run*)",
+      "Bash(uv run *)",
+      "Bash(docker compose *)",
+      "Bash(gh *)"
+    ],
+    "deny": [
+      "Bash(git push --force*)",
+      "Bash(git reset --hard*)",
+      "Bash(rm -rf *)",
+      "Bash(DROP TABLE*)",
+      "Bash(DROP DATABASE*)"
+    ]
+  },
+
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'File edited. Run tests: ./mvnw test or uv run pytest tests/unit/'"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"$CLAUDE_TOOL_INPUT\" | grep -qE 'rm -rf|DROP TABLE|DROP DATABASE|git push --force' && echo 'BLOCKED: destructive command detected' && exit 1 || exit 0"
+          }
+        ]
+      }
+    ]
+  },
+
+  "env": {
+    "ANTHROPIC_MODEL": "claude-sonnet-4-6"
+  }
+}

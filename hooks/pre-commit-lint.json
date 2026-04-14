@@ -1,0 +1,18 @@
+{
+  "_doc": "Pre-commit hook: runs lint checks before git commits. Add to .claude/settings.json hooks section.",
+  "_usage": "Merge the 'hooks' section below into your .claude/settings.json",
+
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'echo \"$CLAUDE_TOOL_INPUT\" | grep -q \"git commit\" && { if [ -f pom.xml ]; then ./mvnw checkstyle:check -q || echo \"LINT FAILED: fix checkstyle errors before committing\"; elif [ -f pyproject.toml ] || [ -f setup.py ]; then ruff check . || echo \"LINT FAILED: fix ruff errors before committing\"; fi; } || true'"
+          }
+        ]
+      }
+    ]
+  }
+}
