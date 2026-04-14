@@ -1,53 +1,97 @@
 # AGENTS.md
 
-Universal equivalent of CLAUDE.md for Cursor, Codex, Gemini, and other AI coding agents.
+**Document role:** Routing
+**Policy source:** `docs/rfcs/0001-portable-core-tool-adapters.md`
+
+Portable source of truth for AIBestPractice.
 
 ## What This Repository Is
-AIBestPractice is a modular, living source of truth for AI-assisted coding rules, templates, and workflows.  
-Apply it to any project via `scripts/apply.sh` or manual symlinks/copy.
+AIBestPractice is a modular repository of AI-assisted coding rules, templates, playbooks, workflows, and adapter assets. Apply the portable core first, then emit tool-specific adapters only when needed.
 
 ## Architecture
-- `rules/` — One rule file per concern (SRP). Read the relevant file before editing that domain.
-- `templates/` — Fill-in-the-blanks starters for each stack (java-spring-boot, python-fastapi, generic).
-- `commands/` — Reusable slash commands for Claude Code and Cursor.
-- `skills/` — Reusable skill definitions for Claude Code.
-- `hooks/` — Deterministic guardrails (pre-commit lint, post-edit format, destructive-command block).
-- `workflows/` — End-to-end workflow guides.
-- `lessons/` — Self-improving knowledge base: mistakes become rules.
-- `checklists/` — Pre-commit, pre-PR, pre-deploy, AI-code-acceptance checklists.
-- `scripts/` — Automation scripts: apply, sync, init-project.
-- `tool-configs/` — Example configs for Claude Code, Cursor, Codex.
+- Portable core:
+  - `rules/` — one rule file per concern
+  - `playbooks/` — reusable task playbooks
+  - `workflows/` — end-to-end guides
+  - `checklists/` — acceptance lists before commit, PR, deploy, or merge
+  - `lessons/` — mistake log that feeds back into rules
+  - `templates/*/AGENTS.md` — stack-specific canonical starters
+- Tool adapters:
+  - `tool-configs/claude-code/`
+  - `tool-configs/cursor/`
+  - `tool-configs/codex/`
+  - first-class adapter support is intentionally limited to those three tool families
+  - see the reference docs for loading tiers and support details
+- Scripts:
+  - `scripts/apply.sh`
+  - `scripts/init-project.sh`
+  - `scripts/sync.sh`
+  - `scripts/verify-portability.sh`
 
 ## How to Apply to a Project
 ```bash
-# Symlink rules into an existing project
-./scripts/apply.sh --target /path/to/project --stack python-fastapi
+# Emit canonical files plus the default Claude adapter set
+./scripts/apply.sh --target /path/to/project --stack python-fastapi --tool claude-code
 
-# Interactive setup for a new project
-./scripts/init-project.sh
+# Emit canonical files plus a single adapter set
+./scripts/apply.sh --target /path/to/project --stack generic --tool codex
+
+# Interactive setup
+./scripts/init-project.sh --tool claude-code
 ```
 
 ## Core Principles
-1. **Progressive disclosure** — Root context files ≤ 100 lines. Details live in `rules/` files.
-2. **SRP for rules** — One concern per file. Unit and integration test rules are intentionally separate.
-3. **Strong language** — Use ALWAYS/NEVER/IMPORTANT. Never use "prefer", "try to", or "maybe".
-4. **Living system** — Every AI mistake becomes a rule in `lessons/lessons.md`.
-5. **Verify your work** — Always provide tests, screenshots, or expected outputs so AI can self-check.
+1. **One canonical root file** — `AGENTS.md` is authored once. Root adapters stay thin.
+2. **Progressive disclosure** — Root context stays short. Details live in `rules/` and `playbooks/`.
+3. **SRP for rules** — One concern per file. Unit and integration guidance remain separate.
+4. **Strong language** — Use ALWAYS/NEVER/IMPORTANT. Never use "prefer", "try to", or "maybe".
+5. **Living system** — Every recurring AI mistake becomes a rule in `lessons/lessons.md`.
+6. **Verify results** — Every workflow needs a machine-checkable verification step where possible.
 
 ## Rules Quick-Reference
 ALWAYS read the relevant rule file before editing that domain:
 
 | Domain | Rule file |
 |--------|-----------|
-| General code quality | rules/general.md |
-| Java 21+ | rules/java.md |
-| Python 3.11+ | rules/python.md |
-| Spring Boot | rules/spring-boot.md |
-| FastAPI | rules/fastapi.md |
-| Security | rules/security.md |
-| Unit tests | rules/testing-unit.md |
-| Integration tests | rules/testing-integration.md |
-| API design | rules/api-design.md |
-| Database | rules/database.md |
-| Git / commits | rules/git.md |
-| Performance | rules/performance.md |
+| General code quality | `rules/general.md` |
+| Java 21+ | `rules/java.md` |
+| Python 3.11+ | `rules/python.md` |
+| Spring Boot | `rules/spring-boot.md` |
+| FastAPI | `rules/fastapi.md` |
+| Security | `rules/security.md` |
+| Unit tests | `rules/testing-unit.md` |
+| Integration tests | `rules/testing-integration.md` |
+| Testing (shared) | `rules/testing-general.md` |
+| API design | `rules/api-design.md` |
+| Database | `rules/database.md` |
+| Git / commits | `rules/git.md` |
+| Code review | `rules/code-review.md` |
+| Documentation | `rules/documentation.md` |
+| Performance | `rules/performance.md` |
+
+## Core Routes
+- `playbooks/plan.md`
+- `playbooks/apply-rules.md`
+- `playbooks/review.md`
+- `playbooks/security-check.md`
+- `playbooks/migration-check.md`
+
+## Implementation Helpers
+- `playbooks/senior-agentic-engineer-review.md`
+- `playbooks/tdd-loop.md`
+- `playbooks/test.md`
+- `playbooks/dependency-audit.md`
+
+## Reference-Only Playbooks
+- `playbooks/refactor.md`
+- `playbooks/document.md`
+
+## Operator Routing
+- Use `docs/operator-guide.md` to choose the right playbook or reference doc for the task.
+- Use `docs/learn/` when you need the teaching layer, project journey, or interview-facing explanations.
+
+## Change Management
+- Read `docs/rfcs/0001-portable-core-tool-adapters.md` before changing generators or adapter layout.
+- Read `docs/universal-context-bootstrap.md` before changing support claims or adding new tool-loading paths.
+- Run `scripts/verify-portability.sh` before claiming canonical docs are adapter-free.
+- Do not add a new `--tool` target until the tool has a verified adapter contract and a written evaluation against the expansion checklist in the RFC.

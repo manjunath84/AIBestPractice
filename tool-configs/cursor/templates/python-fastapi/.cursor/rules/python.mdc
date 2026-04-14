@@ -1,0 +1,8 @@
+---
+description: Pointer to canonical Python rules
+alwaysApply: true
+---
+
+Read `rules/python.md` before editing Python code in this project.
+Use `playbooks/tdd-loop.md` during implementation and `playbooks/review.md` before finalizing changes.
+Do not treat this file as a standalone rule source.

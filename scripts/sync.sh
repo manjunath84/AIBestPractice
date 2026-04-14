@@ -1,11 +1,5 @@
 #!/usr/bin/env bash
-# sync.sh — Pull latest AIBestPractice rules into all linked projects.
-# Works on macOS and Linux.
-#
-# Usage:
-#   ./scripts/sync.sh                        # update this repo from git + verify symlinks
-#   ./scripts/sync.sh --target /path/to/proj # verify symlinks in a target project
-#   ./scripts/sync.sh --check-all            # find all projects that have .claude/rules symlinks
+# sync.sh — Update this repo and check managed symlinks in linked projects.
 
 set -euo pipefail
 
@@ -17,7 +11,7 @@ TARGET=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --target)    TARGET="$2"; MODE="verify-target"; shift 2 ;;
+    --target) TARGET="$2"; MODE="verify-target"; shift 2 ;;
     --check-all) MODE="check-all"; shift ;;
     *) echo "Unknown option: $1"; exit 1 ;;
   esac
@@ -39,22 +33,50 @@ update_self() {
 
 verify_symlinks() {
   local dir="$1"
-  echo "Checking symlinks in: $dir/.claude/rules"
+  local managed_roots=(
+    "$dir/rules"
+    "$dir/playbooks"
+    "$dir/checklists"
+    "$dir/workflows"
+    "$dir/.claude"
+    "$dir/.cursor"
+  )
   local dead_count=0
+  local root
+  local link
 
-  while IFS= read -r -d '' link; do
-    if [[ ! -e "$link" ]]; then
-      echo "  DEAD SYMLINK: $link -> $(readlink "$link")"
-      dead_count=$((dead_count + 1))
-    fi
-  done < <(find "$dir/.claude" -maxdepth 4 -type l -print0 2>/dev/null)
+  echo "Checking managed symlinks in: $dir"
+
+  for root in "${managed_roots[@]}"; do
+    [[ -d "$root" ]] || continue
+    while IFS= read -r -d '' link; do
+      if [[ ! -e "$link" ]]; then
+        echo "  DEAD SYMLINK: $link -> $(readlink "$link")"
+        dead_count=$((dead_count + 1))
+      fi
+    done < <(find "$root" -type l -print0 2>/dev/null)
+  done
 
   if [[ $dead_count -eq 0 ]]; then
-    echo "  All symlinks OK."
+    echo "  All managed symlinks OK."
   else
     echo "  Found $dead_count dead symlink(s). Re-run apply.sh to fix."
     return 1
   fi
+}
+
+check_all() {
+  echo "Searching for projects with linked AIBestPractice files in ~/..."
+  find ~ -maxdepth 5 -name AGENTS.md -type f 2>/dev/null | while read -r agents_file; do
+    local project_dir
+    project_dir="$(dirname "$agents_file")"
+
+    if find "$project_dir/rules" -maxdepth 1 -type l 2>/dev/null | grep -q . \
+      || find "$project_dir/playbooks" -maxdepth 1 -type l 2>/dev/null | grep -q .; then
+      echo "  Found: $project_dir"
+      verify_symlinks "$project_dir" || true
+    fi
+  done
 }
 
 case "$MODE" in
@@ -62,10 +84,9 @@ case "$MODE" in
     update_self
     verify_symlinks "$AIBP_DIR"
     echo ""
-    echo "Sync complete. If you have linked projects, run:"
+    echo "Sync complete. To verify a linked project, run:"
     echo "  ./scripts/sync.sh --target /path/to/project"
     ;;
-
   verify-target)
     if [[ ! -d "$TARGET" ]]; then
       echo "Error: target directory not found: $TARGET"
@@ -73,15 +94,7 @@ case "$MODE" in
     fi
     verify_symlinks "$TARGET"
     ;;
-
   check-all)
-    echo "Searching for projects with AIBestPractice symlinks in ~/..."
-    find ~ -maxdepth 5 -name ".claude" -type d 2>/dev/null | while read -r claude_dir; do
-      project_dir="$(dirname "$claude_dir")"
-      if find "$claude_dir/rules" -maxdepth 1 -type l 2>/dev/null | grep -q .; then
-        echo "  Found: $project_dir"
-        verify_symlinks "$project_dir" || true
-      fi
-    done
+    check_all
     ;;
 esac

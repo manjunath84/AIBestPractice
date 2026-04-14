@@ -15,7 +15,7 @@ The goal: adopt rules gradually, without disrupting ongoing development.
 ```bash
 cd /path/to/existing-project
 ls -la
-cat CLAUDE.md 2>/dev/null || echo "No CLAUDE.md yet"
+cat AGENTS.md 2>/dev/null || echo "No AGENTS.md yet"
 cat README.md | head -50
 ```
 
@@ -25,20 +25,27 @@ Understand:
 - Are there linter/formatter configs? (`.editorconfig`, `pom.xml` checkstyle, `.flake8`, `ruff.toml`)
 - What CI system is in use?
 
-### 2. Apply AIBestPractice without overwriting existing files
+### 2. Apply AIBestPractice with an explicit adapter set
 ```bash
-~/AIBestPractice/scripts/apply.sh --target . --stack [java-spring-boot|python-fastapi|generic]
-# The script checks before overwriting — existing CLAUDE.md is NOT replaced
+~/AIBestPractice/scripts/apply.sh --target . --stack [java-spring-boot|python-fastapi|generic] --tool [claude-code|cursor|codex|all]
 ```
 
-If `CLAUDE.md` already exists:
+The script emits the portable core at the project root (`AGENTS.md`, `rules/`, `playbooks/`, `checklists/`, `workflows/`).
+If a managed destination already contains different local content, the script preserves the existing file, reports the conflict, and exits non-zero instead of replacing it.
+
+If `AGENTS.md` already exists:
 - Read it
-- Identify gaps: does it have WHAT/WHY/HOW sections? Does it reference rule files?
-- Add missing sections using `templates/CLAUDE.md.template` as a guide
+- Identify gaps: does it cover project overview, build or test commands, and rule references?
+- Add missing sections using `templates/AGENTS.md.template` as a guide
 - Do NOT delete existing custom instructions
 
+If the project already has local files under `rules/`, `playbooks/`, `checklists/`, or `workflows/`:
+- Review the reported conflicts
+- Decide whether those files should stay local, move elsewhere, or be replaced by managed links
+- Re-run `apply.sh` only after the conflict is resolved intentionally
+
 ### 3. Gap analysis
-Run `/apply-rules .` (the slash command) for an automated gap analysis, or manually check:
+Use `playbooks/apply-rules.md` for an automated checklist, or manually check:
 
 | What to check | Command |
 |--------------|---------|
@@ -52,7 +59,7 @@ Run `/apply-rules .` (the slash command) for an automated gap analysis, or manua
 ### 4. Prioritize findings
 
 Fix in this order (highest risk first):
-1. **BLOCKERS** from `/security-check` — fix before anything else
+1. **BLOCKERS** from `playbooks/security-check.md` — fix before anything else
 2. Integration tests using H2/SQLite — replace with Testcontainers (one test class at a time)
 3. `Optional.get()` without `isPresent()` — fix opportunistically when touching those files
 4. Missing `@Valid` on controller endpoints — easy wins, low risk
@@ -72,11 +79,11 @@ NEVER try to retrofit all rules at once. Use the "boy scout rule":
 - Extract any method over 30 lines you happen to modify
 
 **Per PR:**
-- Run `/review` on changed files
+- Run `playbooks/review.md` on changed files
 - Fix any BLOCKER findings before merging
 - Document SUGGESTION findings as tickets
 
-### 6. Update CLAUDE.md with project-specific lessons
+### 6. Update AGENTS.md with project-specific lessons
 
 After working in the project for a week, add a section:
 
@@ -99,6 +106,6 @@ After any incident caused by a pattern the rules didn't prevent, record it:
 ## Anti-Patterns to Avoid When Retrofitting
 
 - NEVER rewrite working tests to use Testcontainers all at once — that's a high-risk batch change. Do one at a time.
-- NEVER add all rules to CLAUDE.md as a dump — that violates the progressive disclosure principle. Reference rule files instead.
+- NEVER add all rules to `AGENTS.md` as a dump — that violates the progressive disclosure principle. Reference rule files instead.
 - NEVER fix "style" issues (naming, comments) in the same PR as bug fixes — it makes diffs unreadable.
 - NEVER enable strict type checking (`mypy --strict`) on an entire existing Python codebase in one shot — it will produce thousands of errors. Enable per-module.

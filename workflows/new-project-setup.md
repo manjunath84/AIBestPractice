@@ -4,7 +4,7 @@ Use this workflow when starting a new project from scratch with AI assistance.
 
 ## Prerequisites
 - AIBestPractice repository cloned at `~/AIBestPractice` (or wherever you store it)
-- `scripts/apply.sh` is executable: `chmod +x ~/AIBestPractice/scripts/*.sh`
+- bootstrap scripts are executable: `chmod +x ~/AIBestPractice/scripts/*.sh`
 - Docker installed (for Testcontainers in integration tests)
 - Java 21 or Python 3.11+ installed
 
@@ -19,39 +19,32 @@ git init
 git commit --allow-empty -m "chore: initial commit"
 ```
 
-### 2. Apply AIBestPractice
+### 2. Run the project initializer
 ```bash
-~/AIBestPractice/scripts/apply.sh --target . --stack java-spring-boot
+~/AIBestPractice/scripts/init-project.sh --target . --stack java-spring-boot --tool claude-code
 # or
-~/AIBestPractice/scripts/apply.sh --target . --stack python-fastapi
+~/AIBestPractice/scripts/init-project.sh --target . --stack python-fastapi --tool cursor
 ```
 
-This creates `.claude/` and symlinks the relevant rules.
+This creates the portable core (`AGENTS.md`, `rules/`, `playbooks/`, `checklists/`, `workflows/`) and any tool adapters you selected. `init-project.sh` already calls `apply.sh`, so you do not need to run both.
 
-### 3. Run the init-project script
-```bash
-~/AIBestPractice/scripts/init-project.sh
-```
-
-Follow prompts to generate a filled-in `CLAUDE.md` and project skeleton.
-
-### 4. Create the project skeleton
+### 3. Create the project skeleton
 
 **Before writing any code**, have AI generate the project structure:
 
 ```
 In plan mode: Create the directory structure and empty skeleton files for a 
 [Spring Boot / FastAPI] project named [name]. Do not implement logic yet.
-Apply the layer structure from templates/[stack]/CLAUDE.md.
+Apply the layer structure from templates/[stack]/AGENTS.md.
 ```
 
-### 5. Write the first failing test (TDD start)
+### 4. Write the first failing test (TDD start)
 
-Use `/plan` to define the first feature, then `/tdd-loop` to implement it.
+Use `playbooks/plan.md` to define the first feature, then `playbooks/tdd-loop.md` to implement it.
 
 NEVER write implementation code before a failing test exists.
 
-### 6. Set up CI early (before the second feature)
+### 5. Set up CI early (before the second feature)
 
 Add a CI workflow (GitHub Actions / GitLab CI) that:
 1. Runs unit tests
@@ -61,7 +54,7 @@ Add a CI workflow (GitHub Actions / GitLab CI) that:
 
 Template: `.github/workflows/ci.yml` (create with AI, verify it runs).
 
-### 7. Add `.gitignore` before any commit
+### 6. Add `.gitignore` before any commit
 ```bash
 # Java
 curl -sL https://www.toptal.com/developers/gitignore/api/java,maven,intellij > .gitignore
@@ -71,11 +64,11 @@ curl -sL https://www.toptal.com/developers/gitignore/api/python,pycharm,vscode >
 
 Review it and add project-specific entries.
 
-### 8. Add `.env.example`
+### 7. Add `.env.example`
 Create `.env.example` with all required environment variable names (no values).  
 Add `.env` to `.gitignore`.
 
-### 9. Commit the skeleton
+### 8. Commit the skeleton
 ```bash
 git add .
 git commit -m "chore: project skeleton with AIBestPractice rules"
@@ -84,9 +77,10 @@ git commit -m "chore: project skeleton with AIBestPractice rules"
 ---
 
 ## Verification
-- [ ] `CLAUDE.md` exists and WHAT/WHY/HOW sections are filled in
+- [ ] `AGENTS.md` exists and project-specific sections are filled in
 - [ ] `rules/` directory is linked or copied
+- [ ] `playbooks/` directory is linked or copied
 - [ ] At least one failing test exists
 - [ ] `.gitignore` is present and excludes build artifacts and `.env`
 - [ ] CI pipeline is configured
-- [ ] `scripts/apply.sh` linked rules have no dead symlinks: `find .claude -xtype l`
+- [ ] Managed symlinks are healthy: `~/AIBestPractice/scripts/sync.sh --target .`

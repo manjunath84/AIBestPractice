@@ -54,6 +54,15 @@ AI generates plausible-looking code that is often subtly wrong. You are responsi
 - [ ] Integration tests use real DB, not mocks/H2
 - [ ] All tests pass
 
+## Agentic Execution
+- [ ] If this is a non-trivial change under the RFC definition, there is a reviewed written plan before implementation
+- [ ] Acceptance criteria are machine-checkable wherever possible
+- [ ] Verification commands or screenshots are written down
+- [ ] If this change touches rules, workflows, generators, adapters, or support claims, the authoritative source changed before routing docs or adapters
+- [ ] If this will open a non-trivial PR under the RFC definition, a PR explainer is drafted before the PR opens
+- [ ] If another run or agent may continue this work, there is a clear handoff note
+- [ ] For multi-step autonomous work, I reviewed the change with `playbooks/senior-agentic-engineer-review.md`
+
 ---
 
 ## The 30-Second Scan

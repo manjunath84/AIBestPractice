@@ -1,16 +1,12 @@
 # AGENTS.md
 
-Universal context file for Cursor, Codex, Gemini, and other AI coding agents.
-
----
+Portable root context file for this project.
 
 ## Project Overview
 
 **[PROJECT_NAME]**: [Brief description of what this system does.]
 
-**Tech Stack:** [Java 21 / Python 3.11+] | [Spring Boot / FastAPI] | [PostgreSQL] | [Docker]
-
----
+**Tech Stack:** [Language] | [Framework] | [Database] | [Build tool]
 
 ## Core Principles (ALWAYS enforce)
 
@@ -18,27 +14,19 @@ Universal context file for Cursor, Codex, Gemini, and other AI coding agents.
 2. ALWAYS search the existing codebase for a utility or pattern before creating a new one.
 3. ALWAYS run tests after every change and fix failures before committing.
 4. ALWAYS validate at service/API boundaries. NEVER trust unvalidated external input.
-5. NEVER return `null` from public methods — use `Optional` (Java) or `T | None` with explicit handling (Python).
-
----
+5. ALWAYS define machine-checkable acceptance criteria for multi-step changes.
 
 ## Architecture
 
-```
+```text
 [INSERT LAYER DIAGRAM]
-
-controller/ → service/ → repository/ → database
-                ↓
-            domain models
 ```
 
 **Layer contracts:**
-- Controllers: HTTP mapping only. No business logic.
-- Services: Business rules, orchestration, domain validation.
-- Repositories: Data access only. No business logic.
-- Domain: Plain models, value objects. No framework dependencies.
-
----
+- Controllers or routers: request parsing and response mapping only
+- Services: business rules, orchestration, domain validation
+- Repositories: data access only
+- Domain models: value objects and core types
 
 ## Build and Test Commands
 
@@ -56,23 +44,36 @@ controller/ → service/ → repository/ → database
 [INSERT]
 ```
 
----
-
 ## Rules Quick-Reference
 
 | Domain | File |
 |--------|------|
-| General | rules/general.md |
-| [Java/Python] | rules/[java/python].md |
-| [Spring Boot/FastAPI] | rules/[spring-boot/fastapi].md |
-| Security | rules/security.md |
-| Unit tests | rules/testing-unit.md |
-| Integration tests | rules/testing-integration.md |
-| Database | rules/database.md |
-| API design | rules/api-design.md |
-| Git | rules/git.md |
+| General | `rules/general.md` |
+| Language | `rules/[java/python].md` |
+| Framework | `rules/[spring-boot/fastapi].md` |
+| Security | `rules/security.md` |
+| Unit tests | `rules/testing-unit.md` |
+| Integration tests | `rules/testing-integration.md` |
+| Database | `rules/database.md` |
+| API design | `rules/api-design.md` |
+| Git | `rules/git.md` |
 
----
+## Core Routes
+- `playbooks/plan.md`
+- `playbooks/apply-rules.md`
+- `playbooks/review.md`
+- `playbooks/security-check.md`
+- `playbooks/migration-check.md`
+
+## Implementation Helpers
+- `playbooks/senior-agentic-engineer-review.md`
+- `playbooks/tdd-loop.md`
+- `playbooks/test.md`
+- `playbooks/dependency-audit.md`
+
+## Reference-Only Playbooks
+- `playbooks/refactor.md`
+- `playbooks/document.md`
 
 ## Project-Specific Conventions
 

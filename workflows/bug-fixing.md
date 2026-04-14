@@ -29,11 +29,12 @@ NEVER fix a bug you cannot reproduce. A fix without reproduction is a guess.
 
 NEVER fix the symptom without understanding the cause.
 
-1. Provide the exact error to Claude: error message + stack trace + relevant context.
+1. Provide the exact error to the assistant or debugger: error message + stack trace + relevant context.
 2. Use `git log --oneline --all -- path/to/file` to find when the file last changed.
 3. Use `git bisect` to find which commit introduced the bug (for regressions).
-4. Ask Claude: "What is the root cause? Do not suggest a fix yet."
-5. Understand and agree on the root cause before writing any fix.
+4. If the fix is non-trivial under the RFC definition, write and review a short plan before implementation.
+5. Ask for the root cause before requesting a fix.
+6. Understand and agree on the root cause before writing any fix.
 
 Common root causes in Java/Python AI-generated code:
 - `Optional.get()` without `isPresent()` check → `NoSuchElementException`
@@ -50,7 +51,7 @@ Common root causes in Java/Python AI-generated code:
 1. Make the minimal change that fixes the root cause. NEVER over-engineer a bug fix.
 2. Run the failing test from Phase 1. It must now PASS.
 3. Run the full test suite. Zero new failures allowed.
-4. Run `/security-check` if the fix touches input handling or authentication.
+4. Use `playbooks/security-check.md` if the fix touches input handling or authentication.
 
 ---
 
@@ -64,15 +65,17 @@ Common root causes in Java/Python AI-generated code:
 
 ## Phase 5: Ship
 
-1. Create a PR: `fix(module): [short description of what was fixed]`
-2. PR description MUST include:
+1. If the fix is non-trivial under the RFC definition, draft a PR explainer before opening the PR. Save it to `docs/learn/prs/[bug-or-branch].md`.
+2. Create a PR: `fix(module): [short description of what was fixed]`
+3. PR description MUST include:
    - What was broken (symptoms)
    - Root cause (1–2 sentences)
    - How the fix addresses the root cause
    - Link to the ticket
-3. Run `/review` on the diff.
-4. Merge and deploy.
-5. If this bug was caused by an AI anti-pattern, record it in `lessons/lessons.md`.
+4. If the fix changed a workflow, rule, or support claim, update the authoritative source before routing docs or adapters.
+5. Run `playbooks/review.md` on the diff.
+6. Merge and deploy.
+7. If this bug was caused by an AI anti-pattern, record it in `lessons/lessons.md`.
 
 ---
 

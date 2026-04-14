@@ -1,0 +1,18 @@
+{
+  "_doc": "Block obviously destructive shell commands before they run.",
+  "_usage": "Copy or merge into .claude/settings.json if you want a command guard.",
+
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"$CLAUDE_TOOL_INPUT\" | grep -qE 'rm -rf|DROP TABLE|DROP DATABASE|git push --force' && echo 'BLOCKED: destructive command detected' && exit 1 || exit 0"
+          }
+        ]
+      }
+    ]
+  }
+}
